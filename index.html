@@ -8,9 +8,9 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1" />
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#f9f9f9" />
+    <meta name="theme-color" content="#0a0a0a" />
     <title>一键式收藏工具</title>
-    <link rel="shortcut icon" href="./assets/images/favicon.png" />  --导航图标
+    <link rel="shortcut icon" href="./assets/images/favicon.png" />
     <meta name="keywords" content="在线工具网" />
     <meta name="description" content="在线网址导航, 各类开发工具、绘图绘画工具、md5、在线ps、base64、在线播放器、房贷计算器等" />
 
@@ -26,6 +26,8 @@
         type="text/css" media="all" />
     <link rel="stylesheet" id="custom-css" href="./assets/css/custom-style.css"
         type="text/css" media="all" />
+    <link rel="stylesheet" id="obsidian-emerald-css" href="./assets/css/obsidian-emerald-theme.css"
+        type="text/css" media="all" />
     <link rel="stylesheet" id="fortawesome-css" href="./assets/fontawesome-5.15.4/css/all.min.css" type="text/css" />
     <script type="text/javascript" src="./assets/js/jquery.min-3.2.1.js" id="jquery-js"></script>
     <script type="text/javascript" src="./assets/js/content-search.js"  id="content-search-js"></script>
@@ -36,7 +38,7 @@
 
 
 
-<body class="io-grey-mode">
+<body class="io-black-mode">
 
 
     <div class="page-container">
@@ -305,7 +307,14 @@
                         </li>
 
 
-                        <li class="nav-search ml-3 ml-md-4">
+                        <li class="nav-item mr-2 d-none d-md-flex align-items-center">
+                            <a href="commit.html" target="_blank" class="sug-btn studio-gradient-fill obs-header-cta">
+                                <span class="sug-streak"></span>
+                                <i class="fas fa-plus-circle"></i>
+                                <span>提交收录</span>
+                            </a>
+                        </li>
+                        <li class="nav-search ml-2 ml-md-3">
                             <a href="javascript:" data-toggle="modal" data-target="#search-modal"><i
                                     class="iconfont icon-search icon-2x"></i></a>
                         </li>
@@ -322,13 +331,17 @@
 
 
 <div class="header-big  post-top css-color mb-4" id="search-bg" style="">
+    <div class="obs-hero-intro">
+        <h1 class="obs-hero-title"><span class="studio-gradient-text">WebTool</span> 一键式工具导航</h1>
+        <p class="obs-hero-sub">精选开发效率、AI 应用、云计算与视觉设计工具，暗夜沉浸 · 极速直达</p>
+    </div>
     <div class="s-search">
         <div id="search" class="s-search mx-auto">
             <div id="search-list-menu" class="hide-type-list">
                 <div class="s-type text-center">
                     <div class="s-type-list big">
                         <div class="anchor" style="position: absolute; left: 50%; opacity: 0;"></div>
-                        <label for="type-baidu"   data-id="group-a"><span>常用</span></label>
+                        <label for="type-baidu"   data-id="group-a" class="active"><span>常用</span></label>
                         <label for="type-baidu1"  data-id="group-b"><span>搜索</span></label>
                         <label for="type-whois"   data-id="group-c"><span>工具</span></label>
                         <label for="type-zhihu"   data-id="group-d"><span>社区</span></label>
@@ -7771,7 +7784,7 @@
 
 		<a href="javascript:" onclick="window.location.href='javascript:switchNightMode()'" class="btn rounded-circle switch-dark-mode m-1" id="yejian"
                     data-toggle="tooltip" data-placement="left" title="日间模式">
-                    <i class="mode-ico iconfont icon-night"></i>
+                    <i class="mode-ico iconfont icon-light"></i>
                 </a>
 
             </div>
@@ -7945,7 +7958,7 @@
 <script type='text/javascript' id='popper-js-extra'>
 
 
-var theme = {"ajaxurl":"","addico":"https:\/\/nav.baidu.cn\/wp-content\/themes\/onenav\/images\/add.png","order":"asc","formpostion":"top","defaultclass":"io-grey-mode","isCustomize":"1","icourl":"","icopng":".png","urlformat":"1","customizemax":"10","newWindow":"0","lazyload":"1","minNav":"1","loading":"1","hotWords":"baidu","classColumns":" col-sm-6 col-md-4 col-xl-5a col-xxl-6a ","apikey":"TWpBeU1UVTNOekk1TWpVMEIvZ1M2bFVIQllUMmxsV1dZelkxQTVPVzB3UW04eldGQmxhM3BNWW14bVNtWk4="};
+var theme = {"ajaxurl":"","addico":"https:\/\/nav.baidu.cn\/wp-content\/themes\/onenav\/images\/add.png","order":"asc","formpostion":"top","defaultclass":"io-black-mode","isCustomize":"1","icourl":"","icopng":".png","urlformat":"1","customizemax":"10","newWindow":"0","lazyload":"1","minNav":"1","loading":"1","hotWords":"baidu","classColumns":" col-sm-6 col-md-4 col-xl-5a col-xxl-6a ","apikey":"TWpBeU1UVTNOekk1TWpVMEIvZ1M2bFVIQllUMmxsV1dZelkxQTVPVzB3UW04eldGQmxhM3BNWW14bVNtWk4="};
 
 </script>
 <script type='text/javascript' src='./assets/js/popper.min.js' id='popper-js'></script>
@@ -8014,45 +8027,33 @@ var theme = {"ajaxurl":"","addico":"https:\/\/nav.baidu.cn\/wp-content\/themes\/
 <script>
 
 (function(){
-    if(document.cookie.replace(/(?:(?:^|.*;\s*)night\s*\=\s*([^;]*).*$)|^.*$/, "$1") === ''){
-        if(new Date().getHours() > 22 || new Date().getHours() < 6){
-            document.body.classList.remove('io-black-mode');
-            document.body.classList.add('io-grey-mode');
-            document.cookie = "night=1;path=/";
-            console.log('夜间模式开启');
-        }else{
-            document.body.classList.remove('night');
-            document.cookie = "night=0;path=/";
-            console.log('夜间模式关闭');
-        }
+    var night = document.cookie.replace(/(?:(?:^|.*;\s*)night\s*\=\s*([^;]*).*$)|^.*$/, "$1");
+    if(night === '0'){
+        document.body.classList.remove('io-black-mode');
+        document.body.classList.add('io-grey-mode');
     }else{
-        var night = document.cookie.replace(/(?:(?:^|.*;\s*)night\s*\=\s*([^;]*).*$)|^.*$/, "$1") || '0';
-        if(night == '0'){
-            document.body.classList.remove('night');
-        }else if(night == '1'){
-            document.body.classList.add('night');
+        document.body.classList.remove('io-grey-mode');
+        document.body.classList.add('io-black-mode');
+        if(night === ''){
+            document.cookie = "night=1;path=/";
         }
     }
 })();
 
 function switchNightMode(){
-    var night = document.cookie.replace(/(?:(?:^|.*;\s*)night\s*\=\s*([^;]*).*$)|^.*$/, "$1") || '0';
-    if(night == '0'){
+    var isDark = document.body.classList.contains('io-black-mode');
+    if(!isDark){
         document.body.classList.remove('io-grey-mode');
         document.body.classList.add('io-black-mode');
-        document.cookie = "night=1;path=/"
-        console.log(' ');
-        $(".switch-dark-mode").attr("data-original-title","日间模式");
-        $(".mode-ico").removeClass("icon-night");
-        $(".mode-ico").addClass("icon-light");
+        document.cookie = "night=1;path=/";
+        $(".switch-dark-mode").attr("data-original-title","日间模式").attr("title","日间模式");
+        $(".mode-ico").removeClass("icon-night").addClass("icon-light");
     }else{
         document.body.classList.remove('io-black-mode');
         document.body.classList.add('io-grey-mode');
-        document.cookie = "night=0;path=/"
-        console.log(' ');
-        $(".switch-dark-mode").attr("data-original-title","夜间模式");
-        $(".mode-ico").removeClass("icon-light");
-        $(".mode-ico").addClass("icon-night");
+        document.cookie = "night=0;path=/";
+        $(".switch-dark-mode").attr("data-original-title","夜间模式").attr("title","夜间模式");
+        $(".mode-ico").removeClass("icon-light").addClass("icon-night");
     }
 }
 </script>

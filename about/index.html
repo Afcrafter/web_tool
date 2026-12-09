@@ -6,7 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1" />
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#f9f9f9" />
+    <meta name="theme-color" content="#0a0a0a" />
     <title>关于我们 - 在线工具网</title>
     <link rel="shortcut icon" href="../assets/images/favicon.png" />
     <meta name="keywords" content="在线工具网,关于我们" />
@@ -22,48 +22,33 @@
         type="text/css" media="all" />
     <link rel="stylesheet" id="custom-css" href="../assets/css/custom-style.css"
         type="text/css" media="all" />
+    <link rel="stylesheet" id="obsidian-emerald-css" href="../assets/css/obsidian-emerald-theme.css"
+        type="text/css" media="all" />
     <link rel="stylesheet" id="fortawesome-css" href="../assets/fontawesome-5.15.4/css/all.min.css" type="text/css" />
 
     <style>
-        body {
-            background: #f5f7fa;
-            padding: 20px 0;
-        }
-
         .about-container {
             max-width: 900px;
-            margin: 50px auto;
-            background: #fff;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
-
-        .about-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 40px 30px;
-            text-align: center;
+            margin: 36px auto;
         }
 
         .about-header h1 {
-            font-size: 32px;
+            font-size: 30px;
             margin: 0 0 10px 0;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .about-header p {
-            font-size: 16px;
+            font-size: 15px;
             margin: 0;
-            opacity: 0.9;
         }
 
         .about-content {
-            padding: 40px 30px;
+            padding: 36px 32px;
         }
 
         .section {
-            margin-bottom: 35px;
+            margin-bottom: 34px;
         }
 
         .section:last-child {
@@ -71,28 +56,29 @@
         }
 
         .section-title {
-            font-size: 22px;
-            color: #333;
-            margin-bottom: 15px;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--obs-fg);
+            margin-bottom: 16px;
             padding-bottom: 10px;
-            border-bottom: 2px solid #f0f0f0;
+            border-bottom: 1px solid var(--obs-border);
             display: flex;
             align-items: center;
         }
 
         .section-title i {
             margin-right: 10px;
-            color: #667eea;
+            color: #34d399;
         }
 
         .section-content {
-            font-size: 15px;
+            font-size: 14.5px;
             line-height: 1.8;
-            color: #555;
+            color: var(--obs-muted);
         }
 
         .section-content p {
-            margin-bottom: 15px;
+            margin-bottom: 14px;
         }
 
         .section-content p:last-child {
@@ -101,71 +87,69 @@
 
         .skills-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-top: 18px;
         }
 
         .skill-item {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 6px;
+            padding: 18px 14px;
             text-align: center;
-            transition: transform 0.3s, box-shadow 0.3s;
+            transition: transform 0.2s ease, border-color 0.2s ease;
         }
 
         .skill-item:hover {
             transform: translateY(-3px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-color: rgba(52, 211, 153, 0.45);
         }
 
         .skill-item i {
-            font-size: 28px;
-            color: #667eea;
-            margin-bottom: 8px;
+            font-size: 26px;
+            color: #34d399;
+            margin-bottom: 10px;
+            display: block;
         }
 
         .skill-item .skill-name {
             font-weight: 600;
-            color: #333;
-            font-size: 14px;
+            color: var(--obs-fg);
+            font-size: 13.5px;
         }
 
         .contact-list {
             list-style: none;
             padding: 0;
-            margin: 20px 0 0 0;
+            margin: 16px 0 0 0;
         }
 
         .contact-list li {
-            padding: 12px 15px;
+            padding: 12px 16px;
             margin-bottom: 10px;
-            background: #f8f9fa;
-            border-radius: 6px;
             display: flex;
             align-items: center;
-            transition: background 0.3s;
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
 
         .contact-list li:hover {
-            background: #e9ecef;
+            border-color: rgba(52, 211, 153, 0.4);
+            background: rgba(16, 185, 129, 0.08);
         }
 
         .contact-list li i {
             margin-right: 12px;
-            color: #667eea;
+            color: #34d399;
             width: 20px;
             text-align: center;
         }
 
         .contact-list li strong {
-            color: #333;
+            color: var(--obs-fg);
             margin-right: 8px;
             min-width: 80px;
         }
 
         .contact-list li a {
-            color: #667eea;
+            color: #6ee7b7;
             text-decoration: none;
             word-break: break-all;
         }
@@ -176,62 +160,47 @@
 
         .back-home {
             text-align: center;
-            padding: 30px;
-            background: #f8f9fa;
+            padding: 26px;
+            border-top: 1px solid var(--obs-border);
+            background: rgba(255, 255, 255, 0.02);
         }
 
         .back-home a {
-            display: inline-block;
-            padding: 10px 30px;
-            background: #667eea;
-            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 28px;
             text-decoration: none;
-            border-radius: 25px;
-            transition: background 0.3s, transform 0.3s;
-        }
-
-        .back-home a:hover {
-            background: #5568d3;
-            transform: translateY(-2px);
-        }
-
-        .back-home a i {
-            margin-right: 8px;
+            border-radius: 9999px;
+            font-size: 14px;
         }
 
         .highlight-box {
-            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
-            border-left: 4px solid #667eea;
-            padding: 20px;
-            border-radius: 6px;
-            margin: 20px 0;
+            background: linear-gradient(152deg, rgba(16, 185, 129, 0.14), rgba(24, 24, 27, 0.6) 75%);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+            border-left: 3px solid #10b981;
+            padding: 18px 20px;
+            border-radius: 10px;
+            margin: 18px 0;
         }
 
         .highlight-box p {
             margin: 0;
-            color: #555;
-            line-height: 1.8;
+            color: var(--obs-fg);
+            line-height: 1.75;
         }
 
         @media (max-width: 768px) {
             .about-container {
-                margin: 20px;
-            }
-
-            .about-header {
-                padding: 30px 20px;
-            }
-
-            .about-header h1 {
-                font-size: 26px;
+                margin: 16px auto;
             }
 
             .about-content {
-                padding: 30px 20px;
+                padding: 26px 20px;
             }
 
             .skills-grid {
-                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
             }
         }
     </style>
@@ -241,10 +210,10 @@
     </script>
 </head>
 
-<body class="io-grey-mode">
-    <div class="about-container">
-        <div class="about-header">
-            <h1><i class="fas fa-user-circle"></i> 关于作者</h1>
+<body class="io-black-mode obs-subpage">
+    <div class="about-container obs-panel obs-panel-glow">
+        <div class="obs-sub-banner about-header">
+            <h1><i class="fas fa-user-circle studio-gradient-text mr-2"></i><span class="studio-gradient-text">关于作者</span></h1>
             <p>热爱技术，专注于软件开发与创新</p>
         </div>
 
@@ -269,19 +238,19 @@
                     技术栈
                 </h2>
                 <div class="skills-grid">
-                    <div class="skill-item">
+                    <div class="skill-item obs-card-muted">
                         <i class="fab fa-java"></i>
                         <div class="skill-name">Java / Spring Boot</div>
                     </div>
-                    <div class="skill-item">
+                    <div class="skill-item obs-card-muted">
                         <i class="fab fa-python"></i>
                         <div class="skill-name">Python</div>
                     </div>
-                    <div class="skill-item">
+                    <div class="skill-item obs-card-muted">
                         <i class="fab fa-js"></i>
                         <div class="skill-name">JavaScript</div>
                     </div>
-                    <div class="skill-item">
+                    <div class="skill-item obs-card-muted">
                         <i class="fas fa-database"></i>
                         <div class="skill-name">MySQL / Oracle</div>
                     </div>
@@ -305,21 +274,21 @@
                     联系方式
                 </h2>
                 <ul class="contact-list">
-                    <li>
+                    <li class="obs-card-muted">
                         <i class="fab fa-github"></i>
                         <strong>GitHub:</strong>
                         <a href="https://github.com/Afcrafter" target="_blank">https://github.com/Afcrafter</a>
                     </li>
-                    <li>
+                    <li class="obs-card-muted">
                         <i class="fas fa-globe"></i>
                         <strong>个人主页:</strong>
                         <a href="https://discord.com/channels/@fakebanned" target="_blank">https://discord.com/channels/@fakebanned</a>
-                    <li>
+                    <li class="obs-card-muted">
                         <i class="fas fa-paper-plane"></i> 
                         <strong>电报频道:</strong>
                         <a href="https://t.me/MattMafh" target="_blank">https://t.me/MattMafh</a>
                     </li>
-                    <li>
+                    <li class="obs-card-muted">
                         <i class="fas fa-envelope"></i>
                         <strong>邮箱:</strong>
                         <a href="mailto:obermeiercornmesser617@gmail.com">obermeiercornmesser617@gmail.com</a>
@@ -329,7 +298,7 @@
         </div>
 
         <div class="back-home">
-            <a href="/">
+            <a href="/" class="studio-gradient-fill">
                 <i class="fas fa-home"></i>
                 返回首页
             </a>

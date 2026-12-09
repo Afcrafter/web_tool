@@ -1,0 +1,858 @@
+/* ==========================================================================
+   Obsidian Studio + Parametric Emerald-Glow Theme
+   Upgraded UI System for web_tool
+   ========================================================================== */
+
+:root {
+  /* Primary Brand Anchor — Aurora Emerald */
+  --primary: #10b981;
+
+  /* Parametric OKLCH Gradient Engine */
+  --studio-g-light: oklch(from var(--primary) 0.97 calc(c * 0.25) h);
+  --studio-g-mid: oklch(from var(--primary) 0.82 calc(c * 0.8) h);
+  --studio-g-deep: oklch(from var(--primary) clamp(0.55, l, 0.72) c h);
+  --studio-g-ink: oklch(from var(--primary) 0.20 calc(c * 0.6) h);
+
+  --studio-gradient: linear-gradient(
+    271deg,
+    var(--studio-g-deep) 0.6%,
+    var(--studio-g-mid) 50%,
+    var(--studio-g-light) 99.4%
+  );
+
+  /* Obsidian Neutral Dark Surfaces */
+  --obs-ink: #0a0a0a;
+  --obs-bg: oklch(14.1% 0.005 285.823);        /* #0d0d0f inset main canvas */
+  --obs-sidebar: oklch(21% 0.006 285.885);    /* #18181b outer rail & cards */
+  --obs-card: oklch(21% 0.006 285.885);
+  --obs-card-hover: oklch(24.5% 0.007 285.885);
+  --obs-secondary: oklch(27.4% 0.006 286.033);
+  --obs-fg: oklch(98.5% 0 0);
+  --obs-muted: oklch(73% 0.015 286.067);
+  --obs-border: oklch(100% 0 0 / 0.09);
+  --obs-border-strong: oklch(100% 0 0 / 0.16);
+
+  --obs-radius-sm: 0.5rem;
+  --obs-radius-md: 0.75rem;
+  --obs-radius-lg: 1rem;
+  --obs-radius-xl: 1.5rem;
+}
+
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --studio-g-light: #d1fae5;
+    --studio-g-mid: #34d399;
+    --studio-g-deep: #10b981;
+    --studio-g-ink: #052e1e;
+    --studio-gradient: linear-gradient(271deg, #10b981 0.6%, #34d399 50%, #d1fae5 99.4%);
+    --obs-bg: #0d0d0f;
+    --obs-sidebar: #18181b;
+    --obs-card: #18181b;
+    --obs-card-hover: #202024;
+    --obs-secondary: #27272a;
+    --obs-fg: #fafafa;
+    --obs-muted: #a1a1aa;
+    --obs-border: rgba(255, 255, 255, 0.09);
+    --obs-border-strong: rgba(255, 255, 255, 0.16);
+  }
+}
+
+/* Base Typography & Scrollbar */
+html,
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Shared Signature Utilities
+   ========================================================================== */
+
+.studio-gradient-fill {
+  background-image: var(--studio-gradient) !important;
+  color: var(--studio-g-ink) !important;
+  font-weight: 700 !important;
+  border: none !important;
+  transition: filter 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.studio-gradient-fill:hover:not(:disabled) {
+  background-image: linear-gradient(rgb(0 0 0 / 0.07), rgb(0 0 0 / 0.07)), var(--studio-gradient) !important;
+  color: var(--studio-g-ink) !important;
+}
+
+.studio-gradient-text {
+  background-image: var(--studio-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+.studio-gradient-border {
+  position: relative;
+  background: transparent;
+  color: var(--obs-fg) !important;
+  isolation: isolate;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.studio-gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--studio-gradient);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.studio-gradient-border:hover {
+  background-image: var(--studio-gradient);
+  color: var(--studio-g-ink) !important;
+  font-weight: 600;
+}
+
+.sug-btn {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px !important;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--studio-g-mid) 35%, transparent),
+    0 0 18px 2px color-mix(in srgb, var(--studio-g-deep) 38%, transparent);
+}
+
+.sug-btn:hover {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--studio-g-mid) 55%, transparent),
+    0 0 24px 3px color-mix(in srgb, var(--studio-g-deep) 55%, transparent);
+}
+
+.sug-streak {
+  position: absolute;
+  inset: 0;
+  width: 22%;
+  background: linear-gradient(to right, transparent, rgb(255 255 255 / 0.7), transparent);
+  transform: skewX(-20deg) translateX(-250%);
+  animation: sug-sweep 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sug-sweep {
+  0%, 72% { transform: skewX(-20deg) translateX(-250%); }
+  100%    { transform: skewX(-20deg) translateX(650%); }
+}
+
+/* ==========================================================================
+   Obsidian Dark Mode Overrides (.io-black-mode)
+   ========================================================================== */
+
+body.io-black-mode {
+  color-scheme: dark;
+  background-color: var(--obs-bg) !important;
+  color: var(--obs-fg) !important;
+}
+
+.io-black-mode .page-container {
+  background-color: var(--obs-bg);
+}
+
+/* Sidebar Shell */
+.io-black-mode .sidebar-nav,
+.io-black-mode .sidebar-nav-inner {
+  background: var(--obs-sidebar) !important;
+  border-right: 1px solid var(--obs-border);
+}
+
+.io-black-mode .sidebar-logo {
+  background: var(--obs-sidebar) !important;
+  border-bottom: 1px solid var(--obs-border) !important;
+}
+
+.io-black-mode .border-color {
+  border-color: var(--obs-border) !important;
+}
+
+.io-black-mode .sidebar-nav .flex-bottom a,
+.io-black-mode .sidebar-menu-inner a {
+  color: var(--obs-muted) !important;
+  border-radius: 0.55rem;
+  margin: 2px 8px;
+  padding-left: 0.85rem !important;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.io-black-mode .sidebar-nav.mini-sidebar .sidebar-menu-inner a,
+.io-black-mode .sidebar-nav.mini-sidebar .flex-bottom a {
+  margin: 2px 6px;
+  padding-left: 0 !important;
+  text-align: center;
+}
+
+.io-black-mode .sidebar-item > a:hover,
+.io-black-mode .sidebar-item li > a:hover,
+.io-black-mode .sidebar-nav .flex-bottom a:hover {
+  color: var(--obs-fg) !important;
+  background: rgba(16, 185, 129, 0.12) !important;
+}
+
+.io-black-mode .sidebar-show > a,
+.io-black-mode .sidebar-item > a.active {
+  color: #6ee7b7 !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+}
+
+.io-black-mode .sidebar-item > a:hover i,
+.io-black-mode .sidebar-show > a i {
+  color: #34d399 !important;
+}
+
+.io-black-mode .sidebar-popup div {
+  background: #202025 !important;
+  border: 1px solid var(--obs-border);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.io-black-mode .sidebar-popup::before {
+  border-color: transparent #202025 transparent !important;
+}
+
+.io-black-mode .sidebar-popup.sidebar-menu-inner ul li {
+  background: transparent !important;
+}
+
+/* Main Content Area — Clean Obsidian Dot Matrix (Replaces Retro Neon Grid) */
+.io-black-mode .page-container .grid-bg {
+  background-color: var(--obs-bg) !important;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+}
+
+/* Top Header */
+.io-black-mode .big-header-banner:not(.header-bg) .page-header {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.io-black-mode .big-header-banner.header-bg .page-header,
+.io-black-mode .page-header {
+  background: rgba(18, 18, 22, 0.84) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--obs-border);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55) !important;
+}
+
+.io-black-mode .big-header-banner:not(.header-bg) .page-header .navbar-nav > li > a:hover,
+.io-black-mode .big-header-banner:not(.header-bg) .navbar-menu a:not(.dropdown-item):hover,
+.io-black-mode .page-header .navbar-nav > li > a:hover {
+  color: #6ee7b7 !important;
+}
+
+.io-black-mode #hitokoto a {
+  color: var(--obs-muted) !important;
+  transition: color 0.2s ease;
+}
+
+.io-black-mode #hitokoto a:hover {
+  color: #6ee7b7 !important;
+}
+
+/* Header Action Pills */
+.obs-header-cta {
+  padding: 5px 14px !important;
+  font-size: 12.5px !important;
+  line-height: 1.4 !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   Hero Atmospheric Wash + Glowing Emerald Search Composer
+   ========================================================================== */
+
+.io-black-mode .header-big.css-color {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--obs-ink) !important;
+  background-image:
+    radial-gradient(58% 55% at 14% 0%, color-mix(in oklab, var(--primary) 24%, transparent), transparent 72%),
+    radial-gradient(45% 40% at 88% 12%, color-mix(in oklab, var(--studio-g-mid) 10%, transparent), transparent 70%),
+    linear-gradient(135deg, #0a0a0a 0%, #0f1513 55%, #0d0d0f 100%) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100% !important;
+  border-bottom: 1px solid var(--obs-border);
+  animation: none !important;
+}
+
+/* Subtle diagonal emerald beam + masked dot grid */
+.io-black-mode .header-big.css-color::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.7) 1px, transparent 1px);
+  background-size: 20px 20px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 35%, transparent 80%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 35%, transparent 80%);
+}
+
+.io-black-mode .header-big.css-color::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 72px;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--obs-bg), transparent);
+}
+
+.obs-hero-intro {
+  text-align: center;
+  margin-bottom: 22px;
+  padding: 0 12px;
+}
+
+.obs-hero-title {
+  font-size: clamp(1.75rem, 3.2vw, 2.65rem);
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  line-height: 1.15;
+  color: var(--obs-fg);
+  margin-bottom: 8px;
+}
+
+.obs-hero-sub {
+  font-size: 0.92rem;
+  color: var(--obs-muted);
+  margin: 0 auto;
+  max-width: 560px;
+}
+
+/* Segmented Group Pill Tabs */
+.io-black-mode .header-big .s-type-list {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--obs-border);
+  border-radius: 9999px !important;
+  padding: 4px 8px !important;
+  margin-bottom: 18px;
+  backdrop-filter: blur(8px);
+}
+
+.io-black-mode .header-big .s-type-list label span {
+  padding: 6px 14px !important;
+  border-radius: 9999px;
+  font-size: 13px;
+  color: var(--obs-muted);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.io-black-mode .header-big .s-type-list label.active span,
+.io-black-mode .header-big .s-type-list label:hover span {
+  color: var(--obs-fg) !important;
+}
+
+.io-black-mode .header-big .s-type-list label.active span {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7 !important;
+}
+
+.io-black-mode .header-big .s-type-list .anchor {
+  background: var(--studio-gradient) !important;
+  height: 3px !important;
+  bottom: 2px !important;
+}
+
+/* Signature Glow Ring around Hero Search Bar */
+.io-black-mode .header-big .super-search-fm {
+  position: relative;
+  border-radius: 9999px;
+  background: var(--obs-card);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--studio-g-mid) 22%, transparent),
+    0 18px 48px -18px color-mix(in srgb, var(--studio-g-deep) 55%, transparent),
+    0 0 38px -6px color-mix(in srgb, var(--studio-g-mid) 32%, transparent);
+}
+
+.io-black-mode .header-big .super-search-fm::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--studio-gradient);
+  opacity: 0.75;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.io-black-mode .header-big #search-text {
+  background: var(--obs-card) !important;
+  border: none !important;
+  color: var(--obs-fg) !important;
+  height: 52px;
+  padding: 10px 64px 10px 24px !important;
+  font-size: 15px;
+  border-radius: 9999px !important;
+}
+
+.io-black-mode .header-big #search-text::placeholder {
+  color: var(--obs-muted);
+}
+
+.io-black-mode .header-big #search button.submit {
+  top: 6px !important;
+  right: 6px !important;
+  margin: 0 !important;
+  width: 40px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  border-radius: 9999px !important;
+  background-image: var(--studio-gradient) !important;
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s ease, filter 0.2s ease;
+}
+
+.io-black-mode .header-big #search button.submit:hover {
+  transform: scale(1.04);
+  filter: brightness(0.95);
+}
+
+.io-black-mode .header-big #search button.submit i {
+  color: var(--studio-g-ink) !important;
+  font-size: 16px !important;
+  font-weight: 700;
+}
+
+/* Search Engine Sub-chips */
+.io-black-mode .header-big .search-type li label span.text-muted {
+  color: var(--obs-muted) !important;
+  font-size: 12.5px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  display: inline-block;
+  transition: all 0.2s ease;
+}
+
+.io-black-mode .header-big .search-type input:checked + label span.text-muted {
+  background-image: var(--studio-gradient);
+  color: var(--studio-g-ink) !important;
+  font-weight: 600;
+}
+
+.io-black-mode .header-big .search-type input:checked + label:before {
+  display: none !important;
+}
+
+/* Search Hot Dropdown */
+.io-black-mode .search-hot-text {
+  background: #1c1c20 !important;
+  border: 1px solid var(--obs-border-strong);
+  border-radius: 14px !important;
+  margin-top: 8px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6) !important;
+}
+
+.io-black-mode .search-hot-text ul li {
+  color: var(--obs-fg) !important;
+}
+
+.io-black-mode .search-hot-text ul li.current,
+.io-black-mode .search-hot-text ul li:hover {
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #6ee7b7 !important;
+}
+
+/* ==========================================================================
+   Section Headings & Tool Cards (Clean, Restrained, Luminous Hover)
+   ========================================================================== */
+
+.io-black-mode #content h4 {
+  color: var(--obs-fg) !important;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.io-black-mode #content h4 i {
+  color: #34d399 !important;
+}
+
+.io-black-mode .url-card .card {
+  position: relative;
+  background: var(--obs-card) !important;
+  border: 1px solid var(--obs-border) !important;
+  border-radius: var(--obs-radius-md) !important;
+  box-shadow: none !important;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    background 0.22s ease,
+    box-shadow 0.22s ease !important;
+}
+
+.io-black-mode .url-card .url-body:hover {
+  transform: translateY(-3px) !important;
+}
+
+.io-black-mode .url-card .url-body:hover .card {
+  background: linear-gradient(
+    152deg,
+    color-mix(in oklab, var(--primary) 13%, var(--obs-card)),
+    var(--obs-card) 62%
+  ) !important;
+  border-color: color-mix(in oklab, var(--studio-g-mid) 45%, transparent) !important;
+  box-shadow:
+    0 12px 30px -14px rgba(16, 185, 129, 0.36),
+    0 0 0 1px color-mix(in srgb, var(--studio-g-mid) 18%, transparent) !important;
+}
+
+.io-black-mode .url-card .url-img {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px !important;
+  padding: 5px;
+}
+
+.io-black-mode .url-card .url-info strong {
+  color: var(--obs-fg);
+  font-weight: 600;
+}
+
+.io-black-mode .url-card .url-info p.text-muted {
+  color: var(--obs-muted) !important;
+}
+
+.io-black-mode .url-card .default a.togo {
+  color: var(--obs-muted) !important;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.io-black-mode .url-card .url-body:hover a.togo {
+  color: #34d399 !important;
+}
+
+/* Friend Links Card */
+.io-black-mode .friendlink.card {
+  background: var(--obs-card) !important;
+  border: 1px solid var(--obs-border) !important;
+  border-radius: var(--obs-radius-md) !important;
+}
+
+.io-black-mode .friendlink a {
+  color: var(--obs-muted) !important;
+  margin-right: 16px;
+  transition: color 0.2s ease;
+}
+
+.io-black-mode .friendlink a:hover {
+  color: #6ee7b7 !important;
+}
+
+/* ==========================================================================
+   Footer & Floating Action Tools
+   ========================================================================== */
+
+.io-black-mode footer.main-footer {
+  background: transparent !important;
+  border-top: 1px solid var(--obs-border);
+  margin-top: 24px;
+}
+
+.io-black-mode footer.main-footer .footer-text {
+  color: var(--obs-muted);
+}
+
+.io-black-mode footer.main-footer .footer-text a {
+  color: #34d399 !important;
+}
+
+.io-black-mode footer.main-footer .footer-text a:hover {
+  color: #a7f3d0 !important;
+}
+
+.io-black-mode #footer-tools .btn {
+  background: var(--obs-card) !important;
+  color: var(--obs-muted) !important;
+  border: 1px solid var(--obs-border-strong) !important;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  transition: all 0.2s ease;
+}
+
+.io-black-mode #footer-tools .btn:hover {
+  color: var(--studio-g-ink) !important;
+  background-image: var(--studio-gradient) !important;
+  border-color: transparent !important;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+}
+
+/* Search Modal */
+.io-black-mode .search-modal .modal-content {
+  background: rgba(24, 24, 27, 0.94) !important;
+  border: 1px solid var(--obs-border-strong);
+  border-radius: var(--obs-radius-xl) !important;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+.io-black-mode .search-modal .search-type input:checked + label,
+.io-black-mode .search-modal .search-type input:hover + label {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #6ee7b7 !important;
+  border-radius: 8px;
+}
+
+/* Light Mode Polish (When user toggles to Day Mode) */
+body.io-grey-mode {
+  --obs-light-bg: #f6f8f7;
+  background-color: var(--obs-light-bg);
+}
+
+.io-grey-mode .page-container .grid-bg {
+  background-color: #f6f8f7 !important;
+  background-image: radial-gradient(circle, rgba(16, 185, 129, 0.12) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+}
+
+.io-grey-mode .header-big.css-color {
+  background-color: #0b1411 !important;
+  background-image:
+    radial-gradient(58% 55% at 14% 0%, rgba(16, 185, 129, 0.26), transparent 72%),
+    linear-gradient(135deg, #09110e 0%, #0f1d18 60%, #0b1411 100%) !important;
+}
+
+.io-grey-mode .url-card .card {
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 12px !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.io-grey-mode .url-card .url-body:hover .card {
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  box-shadow: 0 10px 26px -12px rgba(16, 185, 129, 0.28) !important;
+}
+
+/* ==========================================================================
+   Sub-pages (commit.html & about/index.html) Obsidian Emerald Styling
+   ========================================================================== */
+
+body.obs-subpage {
+  min-height: 100vh;
+  background-color: var(--obs-bg) !important;
+  background-image:
+    radial-gradient(55% 45% at 10% 0%, color-mix(in oklab, var(--primary) 20%, transparent), transparent 70%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
+  color: var(--obs-fg) !important;
+  padding: 32px 16px;
+}
+
+.obs-subpage .obs-panel {
+  background: var(--obs-card);
+  border: 1px solid var(--obs-border);
+  border-radius: var(--obs-radius-xl);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--studio-g-mid) 16%, transparent),
+    0 24px 60px -20px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  position: relative;
+}
+
+.obs-subpage .obs-panel-glow::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--studio-gradient);
+  opacity: 0.45;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.obs-subpage .obs-sub-banner {
+  background: linear-gradient(
+    152deg,
+    color-mix(in oklab, var(--primary) 24%, var(--obs-card)),
+    var(--obs-card) 68%
+  );
+  border-bottom: 1px solid var(--obs-border);
+  padding: 40px 30px;
+  text-align: center;
+}
+
+.obs-subpage .obs-sub-banner h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--obs-fg);
+}
+
+.obs-subpage .obs-sub-banner p {
+  color: var(--obs-muted);
+}
+
+.obs-subpage .obs-input {
+  background: var(--obs-bg) !important;
+  border: 1px solid var(--obs-border-strong) !important;
+  color: var(--obs-fg) !important;
+  border-radius: 10px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.obs-subpage .obs-input:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22) !important;
+  outline: none;
+}
+
+.obs-subpage select.obs-input {
+  height: 44px !important;
+  min-height: 44px;
+  line-height: 22px !important;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+  padding-right: 38px !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 14px center !important;
+  background-size: 14px 14px !important;
+  cursor: pointer;
+}
+
+.obs-subpage select.obs-input::picker-icon {
+  display: none !important;
+}
+
+.obs-subpage .obs-card-muted {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--obs-border);
+  border-radius: 12px;
+}
+
+/* Dark-Mode Tooltips */
+.io-black-mode .tooltip,
+.io-black-mode .tooltip.fade,
+.io-black-mode .tooltip.show {
+  opacity: 1 !important;
+  transition: none !important;
+  z-index: 1095 !important;
+}
+
+.io-black-mode .tooltip .tooltip-inner {
+  background-color: #18181b !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(52, 211, 153, 0.42) !important;
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+  font-weight: 500;
+  opacity: 1 !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7) !important;
+}
+
+.io-black-mode .tooltip .tooltip-inner p {
+  color: #ffffff !important;
+}
+
+.io-black-mode .bs-tooltip-bottom .arrow::before,
+.io-black-mode .bs-tooltip-auto[x-placement^="bottom"] .arrow::before {
+  border-bottom-color: rgba(52, 211, 153, 0.55) !important;
+}
+
+.io-black-mode .bs-tooltip-top .arrow::before,
+.io-black-mode .bs-tooltip-auto[x-placement^="top"] .arrow::before {
+  border-top-color: rgba(52, 211, 153, 0.55) !important;
+}
+
+.io-black-mode .bs-tooltip-left .arrow::before,
+.io-black-mode .bs-tooltip-auto[x-placement^="left"] .arrow::before {
+  border-left-color: rgba(52, 211, 153, 0.55) !important;
+}
+
+.io-black-mode .bs-tooltip-right .arrow::before,
+.io-black-mode .bs-tooltip-auto[x-placement^="right"] .arrow::before {
+  border-right-color: rgba(52, 211, 153, 0.55) !important;
+}
+
+/* Mobile Responsiveness Polish */
+@media (max-width: 767.98px) {
+  .io-black-mode .header-big.css-color,
+  .io-grey-mode .header-big.css-color {
+    padding-top: 96px !important;
+    padding-bottom: 56px !important;
+  }
+
+  .io-black-mode .header-big .s-type-list,
+  .io-grey-mode .header-big .s-type-list {
+    width: auto !important;
+    display: inline-flex !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+    overflow: hidden;
+    scrollbar-width: none;
+  }
+
+  .io-black-mode .header-big .s-type-list label,
+  .io-grey-mode .header-big .s-type-list label {
+    display: inline-block !important;
+    width: auto !important;
+    margin: 0 !important;
+  }
+
+  .io-black-mode .header-big .s-type-list .anchor,
+  .io-grey-mode .header-big .s-type-list .anchor {
+    display: none !important;
+  }
+
+  .io-black-mode .header-big .s-type-list::-webkit-scrollbar,
+  .io-black-mode .header-big .search-type::-webkit-scrollbar {
+    display: none;
+  }
+
+  .io-black-mode .header-big .s-type-list label span {
+    padding: 5px 10px !important;
+    font-size: 12.5px;
+  }
+
+  .io-black-mode .header-big .search-type {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    overflow: visible !important;
+    scrollbar-width: none;
+  }
+
+  .io-black-mode .header-big .search-type li {
+    padding: 2px 4px !important;
+  }
+
+  #footer-tools {
+    right: 6px !important;
+    bottom: 8px !important;
+    transform: scale(0.86);
+    transform-origin: bottom right;
+  }
+}

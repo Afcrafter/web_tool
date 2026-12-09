@@ -82,7 +82,7 @@ $(function() {
          $('.submit').trigger('click');//触发搜索事件
     })
     //$(document).on('click', '.container,.banner-video,nav', function() {
-    $(document).on('click', '.io-grey-mode', function() {
+    $(document).on('click', '.io-grey-mode, .io-black-mode', function() {
         $('#word').empty();
         $('#word').hide();
     })

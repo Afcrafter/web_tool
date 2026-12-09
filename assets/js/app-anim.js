@@ -200,6 +200,9 @@
 
     //夜间模式
     $(document).on('click', '.switch-dark-mode', function(event) {
+        if (!theme.ajaxurl) {
+            return;
+        }
         event.preventDefault();
         $.ajax({
             url: theme.ajaxurl,

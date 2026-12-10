@@ -316,8 +316,8 @@ body.io-black-mode {
   height: 70px !important;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 0 12px;
+  justify-content: flex-start;
+  padding: 0 12px 0 18px;
 }
 
 .io-black-mode .sidebar-logo::after {
@@ -334,7 +334,13 @@ body.io-black-mode {
   line-height: normal !important;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.sidebar-nav.mini-sidebar .logo,
+.sidebar-nav.mini-sidebar .sidebar-logo {
+  justify-content: center !important;
 }
 
 .obs-brand-lockup {
@@ -342,7 +348,7 @@ body.io-black-mode {
   align-items: center;
   gap: 9px;
   text-decoration: none !important;
-  padding: 4px 2px;
+  padding: 4px 0;
 }
 
 .obs-brand-mini {
@@ -1147,8 +1153,8 @@ body.io-grey-mode {
   height: 70px !important;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 0 12px;
+  justify-content: flex-start;
+  padding: 0 12px 0 18px;
 }
 
 .io-grey-mode .sidebar-logo::after {
@@ -1678,13 +1684,22 @@ body.io-grey-mode {
    Sub-pages (commit.html & about/index.html) Obsidian Emerald Styling
    ========================================================================== */
 
+html:has(body.obs-subpage) {
+  height: auto !important;
+  min-height: 100%;
+  background-color: var(--obs-bg) !important;
+}
+
 body.obs-subpage {
+  height: auto !important;
   min-height: 100vh;
   background-color: var(--obs-bg) !important;
   background-image:
     radial-gradient(55% 45% at 10% 0%, color-mix(in oklab, var(--primary) 20%, transparent), transparent 70%),
     radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
   background-size: 100% 100%, 24px 24px;
+  background-repeat: no-repeat, repeat;
+  background-attachment: fixed, fixed;
   color: var(--obs-fg) !important;
   padding: 32px 16px;
 }

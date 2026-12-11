@@ -1638,6 +1638,11 @@ body.io-grey-mode {
   padding: 5px;
 }
 
+.io-grey-mode .url-card .url-img img[alt="OpenRouter"],
+.io-grey-mode .url-card .url-img img[alt="Atria"] {
+  filter: invert(0.88);
+}
+
 .io-grey-mode .url-card .url-info strong {
   color: #0f172a;
 }

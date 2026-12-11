@@ -1639,8 +1639,16 @@ body.io-grey-mode {
 }
 
 .io-grey-mode .url-card .url-img img[alt="OpenRouter"],
-.io-grey-mode .url-card .url-img img[alt="Atria"] {
+.io-grey-mode .url-card .url-img img[alt="Atria"],
+.io-grey-mode .url-card .url-img img[alt="Unsplash"],
+.io-grey-mode .url-card .url-img img[alt="Krea AI"],
+.io-grey-mode .url-card .url-img img[alt="Cephalon"],
+.io-grey-mode .url-card .url-img img[alt="Flowith"] {
   filter: invert(0.88);
+}
+
+.io-grey-mode .url-card .url-img img[alt="Tunnel Broker"] {
+  filter: brightness(0.4) contrast(1.25);
 }
 
 .io-grey-mode .url-card .url-info strong {

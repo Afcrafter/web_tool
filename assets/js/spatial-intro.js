@@ -1,7 +1,8 @@
 /**
- * AF·Tools 3D 翡翠粒子火箭升空 + SVG 轨迹规划 + 两侧划开揭幕动画
- *  - 零外部 3D 库（SVG getPointAtLength 预采样轨迹 + Canvas 3D 投影 + 线框骨架）
- *  - SVG 航迹预先隐匿 dashoffset，绝不出现首帧线条重叠或遮挡揭幕后的主页面
+ * AF·Tools 3D 空间火箭发射开场动画（无缝对称双层 + 略快→略慢高潮蓄力→略快冲刺揭幕）
+ *  - 左右对称幕布零重合缝隙：各自裁剪 100vw 同心极光网格，合拢时与单图层完全一致
+ *  - SVG getPointAtLength 预采样航迹 + 冰蓝/翡翠绿/流金科技配色 + 3D 线框粒子火箭
+ *  - 火箭冲刺高潮同时触发能量冲击环与双幕布+主页 Z 轴景深协同展开，结束后完全卸载
  */
 (function () {
   var GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+-_#";
@@ -23,18 +24,31 @@
     requestAnimationFrame(step);
   }
 
-  /**
-   * 构造大尺寸 3D 粒子火箭点阵 + 线框骨架（朝向 -Y 向上发射）：
-   * 尖锥弹头 (y: -84..-30) -> 箭体环柱 (y: -30..+40) -> 4片三角尾翼 -> 喷口聚能环
-   */
+  /** 三段式电影节奏曲线：0..1 -> 略快推进(0..0.32) -> 略慢高潮悬停蓄力(0.32..0.64) -> 略快爆发冲刺(0.64..1) */
+  function speedRamp(u) {
+    u = Math.max(0, Math.min(1, u));
+    if (u <= 0.32) {
+      var p1 = u / 0.32;
+      return 0.42 * (1 - Math.pow(1 - p1, 2.1));
+    }
+    if (u <= 0.64) {
+      var p2 = (u - 0.32) / 0.32;
+      // 中段明显放缓速度形成"视频高潮呼吸点"（仅前进 0.14 路程，留给火箭旋转充能）
+      return 0.42 + 0.14 * (p2 * p2 * (3 - 2 * p2));
+    }
+    var p3 = (u - 0.64) / 0.36;
+    return 0.56 + 0.44 * (p3 * p3 * 0.75 + p3 * 0.25);
+  }
+
+  /** 构造大尺寸 3D 粒子火箭点阵 + 线框骨架（冰蓝尖锥 × 翡翠绿箭体 × 流金导流环） */
   function buildRocketGeometry() {
     var pts = [];
     var edges = [];
 
-    // 1. 尖锥弹头 (y: -84 -> -30, r: 0 -> 19)
+    // 1. 流线尖锥弹头 (y: -86 -> -30, r: 0 -> 19)
     for (var row = 0; row <= 6; row++) {
       var u = row / 6;
-      var y = -84 + u * 54;
+      var y = -86 + u * 56;
       var r = Math.pow(u, 0.85) * 19;
       var count = row === 0 ? 1 : Math.round(6 + u * 12);
       for (var k = 0; k < count; k++) {
@@ -43,8 +57,8 @@
           x: Math.cos(a) * r,
           y: y,
           z: Math.sin(a) * r,
-          kind: row <= 2 ? "mint" : "emerald",
-          sz: row === 0 ? 3.2 : 2.1,
+          kind: row <= 3 ? "ice" : "emerald",
+          sz: row === 0 ? 3.4 : 2.1,
         });
       }
     }
@@ -59,17 +73,17 @@
           x: Math.cos(ba) * 19,
           y: by,
           z: Math.sin(ba) * 19,
-          kind: isGoldRing ? "gold" : "emerald",
+          kind: isGoldRing ? "gold" : b % 2 === 0 ? "ice" : "emerald",
           sz: isGoldRing ? 2.3 : 2.0,
         });
       }
     }
 
-    // 纵向 6 条 3D 线框经线（增强立体机身轮廓）
+    // 6 条纵向机身 3D 线框经线
     for (var rib = 0; rib < 6; rib++) {
       var ra = (rib / 6) * Math.PI * 2;
       var cx = Math.cos(ra) * 19, cz = Math.sin(ra) * 19;
-      edges.push([{ x: 0, y: -84, z: 0 }, { x: cx, y: -30, z: cz }]);
+      edges.push([{ x: 0, y: -86, z: 0 }, { x: cx, y: -30, z: cz }]);
       edges.push([{ x: cx, y: -30, z: cz }, { x: cx, y: 40, z: cz }]);
     }
 
@@ -77,20 +91,19 @@
     for (var fin = 0; fin < 4; fin++) {
       var fa = (fin * Math.PI) / 2;
       var cosF = Math.cos(fa), sinF = Math.sin(fa);
-      // 尾翼外轮廓线框
-      edges.push([{ x: cosF * 19, y: 8, z: sinF * 19 }, { x: cosF * 44, y: 48, z: sinF * 44 }]);
-      edges.push([{ x: cosF * 44, y: 48, z: sinF * 44 }, { x: cosF * 19, y: 40, z: sinF * 19 }]);
+      edges.push([{ x: cosF * 19, y: 8, z: sinF * 19 }, { x: cosF * 45, y: 48, z: sinF * 45 }]);
+      edges.push([{ x: cosF * 45, y: 48, z: sinF * 45 }, { x: cosF * 19, y: 40, z: sinF * 19 }]);
       for (var fy = 0; fy <= 5; fy++) {
         var t = fy / 5;
         var yPos = 8 + t * 40;
-        var span = 20 + t * 24;
+        var span = 20 + t * 25;
         for (var s = 0; s <= 3; s++) {
           var rad = 19 + ((span - 19) * s) / 3;
           pts.push({
             x: cosF * rad,
             y: yPos,
             z: sinF * rad,
-            kind: s === 3 ? "mint" : "emerald",
+            kind: s === 3 ? "ice" : "emerald",
             sz: s === 3 ? 2.4 : 1.8,
           });
         }
@@ -106,7 +119,6 @@
     return { pts: pts, edges: edges };
   }
 
-  /** 预采样 SVG Path 轨迹点与切线倾角（帧循环零 DOM Reflow） */
   function sampleSvgPath(pathEl, steps) {
     if (!pathEl || typeof pathEl.getTotalLength !== "function") return null;
     var total = pathEl.getTotalLength();
@@ -117,15 +129,17 @@
       var p = pathEl.getPointAtLength(len);
       var pAhead = pathEl.getPointAtLength(Math.min(total, len + 2));
       var pBehind = pathEl.getPointAtLength(Math.max(0, len - 2));
-      var dx = pAhead.x - pBehind.x;
-      var dy = pAhead.y - pBehind.y;
-      samples.push({ nx: p.x / 1000, ny: p.y / 1000, angle: Math.atan2(dy, dx) });
+      samples.push({
+        nx: p.x / 1000,
+        ny: p.y / 1000,
+        angle: Math.atan2(pAhead.y - pBehind.y, pAhead.x - pBehind.x),
+      });
     }
     return { total: total, samples: samples };
   }
 
   function evalSample(sampled, t) {
-    if (!sampled) return { nx: 0.5, ny: 0.84 - t * 0.74, angle: -Math.PI / 2 };
+    if (!sampled) return { nx: 0.5, ny: 0.88 - t * 0.84, angle: -Math.PI / 2 };
     var arr = sampled.samples;
     var idx = Math.max(0, Math.min(arr.length - 1.001, t * (arr.length - 1)));
     var i0 = Math.floor(idx);
@@ -147,7 +161,7 @@
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var seen = false;
     try {
-      seen = sessionStorage.getItem("af_intro_v3") === "1";
+      seen = sessionStorage.getItem("af_intro_v4") === "1";
     } catch (e) {}
 
     if (!force && (seen || reduced)) {
@@ -160,14 +174,15 @@
 
     var canvas = document.getElementById("af-intro-canvas");
     var svgLayer = document.getElementById("af-intro-svg");
+    var hudLayer = document.getElementById("af-intro-hud");
     var leftCurtain = document.getElementById("af-curtain-left");
     var rightCurtain = document.getElementById("af-curtain-right");
     var flightPath = document.getElementById("af-flight-path");
     var guidePath = document.getElementById("af-guide-path");
-    var seamGlow = document.getElementById("af-seam-glow");
     var pctEl = document.getElementById("af-intro-pct");
     var labelEl = document.getElementById("af-intro-label");
     var skipBtn = document.getElementById("af-intro-skip");
+    var pageContainer = document.querySelector(".page-container");
 
     if (!canvas || !canvas.getContext) {
       root.remove();
@@ -187,20 +202,25 @@
     resize();
     window.addEventListener("resize", resize);
 
-    /* 严格先设 dashoffset 再显示 SVG，避免首帧整条轨迹提前暴露或交叉重叠 */
     var sampledFlight = sampleSvgPath(flightPath, 64);
-    var flightLen = sampledFlight ? sampledFlight.total : 800;
+    var flightLen = sampledFlight ? sampledFlight.total : 840;
     if (flightPath) {
       flightPath.style.strokeDasharray = String(flightLen);
       flightPath.style.strokeDashoffset = String(flightLen);
       flightPath.style.opacity = "1";
     }
     if (guidePath) {
-      guidePath.style.opacity = "0.55";
+      guidePath.style.opacity = "0.45";
+    }
+
+    /* 主页预备进场微缩景深：划开时同步回弹到 1.0，摆脱生硬感 */
+    if (pageContainer) {
+      pageContainer.style.transformOrigin = "50% 45%";
+      pageContainer.style.willChange = "transform";
     }
 
     var rocketGeo = buildRocketGeometry();
-    var MAX_PARTICLES = 260;
+    var MAX_PARTICLES = 280;
     var pool = [];
     for (var i = 0; i < MAX_PARTICLES; i++) {
       pool.push({ active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1, size: 2, kind: "emerald" });
@@ -217,13 +237,21 @@
       p.size = size; p.kind = kind;
     }
 
-    var DURATION = 2900;
+    var DURATION = 3150;
     var startTime = performance.now();
     var prevTime = startTime;
     var phaseNotified = 0;
     var finished = false;
     var burstFired = false;
     var rafId = 0;
+
+    function cleanupPageStyle() {
+      if (pageContainer) {
+        pageContainer.style.transform = "";
+        pageContainer.style.willChange = "";
+        pageContainer.style.transformOrigin = "";
+      }
+    }
 
     function finish(immediate) {
       if (finished) return;
@@ -232,12 +260,11 @@
       window.removeEventListener("resize", resize);
       window.removeEventListener("keydown", onKey);
       try {
-        sessionStorage.setItem("af_intro_v3", "1");
+        sessionStorage.setItem("af_intro_v4", "1");
       } catch (e) {}
 
+      cleanupPageStyle();
       if (immediate) {
-        if (leftCurtain) leftCurtain.style.transform = "translate3d(-105%, 0, 0)";
-        if (rightCurtain) rightCurtain.style.transform = "translate3d(105%, 0, 0)";
         root.style.transition = "opacity 0.25s ease";
         root.style.opacity = "0";
         root.style.pointerEvents = "none";
@@ -265,56 +292,69 @@
       var t = Math.min(1, (now - startTime) / DURATION);
 
       if (pctEl) {
-        pctEl.textContent = String(Math.min(100, Math.floor(t * 105))).padStart(3, "0") + "%";
+        pctEl.textContent = String(Math.min(100, Math.floor(t * 104))).padStart(3, "0") + "%";
       }
-      if (t > 0.20 && phaseNotified < 1) {
+      if (t > 0.14 && phaseNotified < 1) {
         phaseNotified = 1;
-        scrambleText(labelEl, "SVG_PATH // ROCKET_LAUNCH", 220);
-      } else if (t > 0.58 && phaseNotified < 2) {
+        scrambleText(labelEl, "ASCENT // VELOCITY_UP", 200);
+      } else if (t > 0.38 && phaseNotified < 2) {
         phaseNotified = 2;
-        scrambleText(labelEl, "CURTAIN_SPLIT // PORTAL_OPEN", 220);
+        scrambleText(labelEl, "APOGEE_CHARGE // CLIMAX", 220);
+      } else if (t > 0.64 && phaseNotified < 3) {
+        phaseNotified = 3;
+        scrambleText(labelEl, "OVERDRIVE // PORTAL_OPEN", 220);
       }
 
-      var igniteT = Math.min(1, t / 0.20);
-      var flightRaw = t <= 0.20 ? 0 : Math.min(1, (t - 0.20) / 0.46);
-      var flightEase = flightRaw < 0.5
-        ? 2 * flightRaw * flightRaw
-        : 1 - Math.pow(-2 * flightRaw + 2, 2) / 2;
+      var igniteT = Math.min(1, t / 0.12);
+      var flightU = t <= 0.10 ? 0 : Math.min(1, (t - 0.10) / 0.78);
+      /* 核心变速曲线：略快 -> 高潮悬停略慢 -> 略快爆发 */
+      var flightProgress = speedRamp(flightU);
 
-      var splitRaw = t <= 0.58 ? 0 : Math.min(1, (t - 0.58) / 0.38);
-      var splitEase = splitRaw === 0 ? 0 : 1 - Math.pow(1 - splitRaw, 3.2);
+      /* 高潮蓄力脉冲强度 (峰值在 t = 0.48 左右) */
+      var climaxWave = t > 0.32 && t < 0.68 ? Math.sin(((t - 0.32) / 0.36) * Math.PI) : 0;
 
-      /* 航迹仅在火箭后方推进，并在幕布划开后整体淡出，彻底避免居中线条遮挡主页面 */
+      /* 揭示阶段（0.62 -> 1.00）：左右幕布有机缓动滑开 + 淡出 + 主页景深迎面推进 */
+      var splitRaw = t <= 0.62 ? 0 : Math.min(1, (t - 0.62) / 0.34);
+      var splitEase = splitRaw === 0 ? 0 : 1 - Math.pow(1 - splitRaw, 3.4);
+
       if (flightPath) {
-        flightPath.style.strokeDashoffset = String(flightLen * (1 - flightEase));
+        flightPath.style.strokeDashoffset = String(flightLen * (1 - flightProgress));
       }
       if (svgLayer) {
-        var svgOp = splitRaw > 0 ? Math.max(0, 1 - splitEase * 2.2) : 1;
-        svgLayer.style.opacity = svgOp.toFixed(3);
+        svgLayer.style.opacity = (splitRaw > 0 ? Math.max(0, 1 - splitEase * 2.6) : 1).toFixed(3);
       }
-      if (seamGlow) {
-        var seamOp = t < 0.50 ? 0 : t < 0.62 ? (t - 0.50) / 0.12 : Math.max(0, 1 - splitEase * 1.15);
-        seamGlow.style.opacity = seamOp.toFixed(3);
+      if (hudLayer && splitRaw > 0.4) {
+        hudLayer.style.opacity = Math.max(0, 1 - (splitRaw - 0.4) / 0.5).toFixed(3);
       }
 
-      /* 左右双幕布纯 GPU 划开 */
+      /* 左右对称幕布同步向两侧拉开 + 尾端羽化透明 + 轻微斜切张力 */
       if (leftCurtain && rightCurtain) {
-        var slidePct = (splitEase * 106).toFixed(2);
+        var slidePct = (splitEase * 102).toFixed(2);
+        var curtainOp = splitEase > 0.45 ? Math.max(0, 1 - (splitEase - 0.45) / 0.55) : 1;
         leftCurtain.style.transform = "translate3d(-" + slidePct + "%, 0, 0)";
         rightCurtain.style.transform = "translate3d(" + slidePct + "%, 0, 0)";
-        var borderCol = splitEase > 0.01 ? "rgba(52, 211, 153, " + (0.85 * (1 - splitEase * 0.4)).toFixed(2) + ")" : "transparent";
-        leftCurtain.style.borderRightColor = borderCol;
-        rightCurtain.style.borderLeftColor = borderCol;
+        leftCurtain.style.opacity = curtainOp.toFixed(3);
+        rightCurtain.style.opacity = curtainOp.toFixed(3);
+        var edgeGlow = splitEase > 0.02
+          ? "rgba(130, 197, 255, " + (0.65 * (1 - splitEase * 0.7)).toFixed(2) + ")"
+          : "transparent";
+        leftCurtain.style.borderRight = splitEase > 0.02 ? "1px solid " + edgeGlow : "none";
+        rightCurtain.style.borderLeft = splitEase > 0.02 ? "1px solid " + edgeGlow : "none";
       }
 
-      var sample = evalSample(sampledFlight, flightEase);
+      if (pageContainer) {
+        var pageScale = splitRaw === 0 ? 0.96 : 0.96 + 0.04 * splitEase;
+        pageContainer.style.transform = "scale(" + pageScale.toFixed(4) + ")";
+      }
+
+      var sample = evalSample(sampledFlight, flightProgress);
       var rxScreen = sample.nx * w;
-      var ryScreen = sample.ny * h - (t > 0.66 ? ((t - 0.66) / 0.34) * h * 0.42 : 0);
+      var ryScreen = sample.ny * h - (t > 0.72 ? ((t - 0.72) / 0.28) * h * 0.38 : 0);
       var tilt = sample.angle + Math.PI / 2;
 
-      /* 放大火箭尺寸，保证桌面与移动端都有清晰醒目的 3D 箭体比例 */
-      var scaleMul = (Math.min(w, h) / 520) * (0.9 + igniteT * 0.25) * (1 - splitEase * 0.25);
-      scaleMul = Math.max(0.85, Math.min(1.75, scaleMul));
+      /* 高潮蓄力时火箭微微放大聚焦，冲刺阶段向远空飞去 */
+      var scaleMul = (Math.min(w, h) / 510) * (0.92 + igniteT * 0.22 + climaxWave * 0.16) * (1 - splitEase * 0.22);
+      scaleMul = Math.max(0.85, Math.min(1.85, scaleMul));
 
       var tailOffset = 46 * scaleMul;
       var dirX = Math.sin(tilt);
@@ -322,12 +362,13 @@
       var nozX = rxScreen - dirX * tailOffset;
       var nozY = ryScreen - dirY * tailOffset;
 
-      if (t < 0.84) {
-        var emitRate = t < 0.10 ? 2 : t < 0.66 ? 6 : 2;
+      if (t < 0.88) {
+        var emitRate = climaxWave > 0.2 ? 4 : t > 0.62 ? 8 : 5;
         for (var e = 0; e < emitRate; e++) {
-          var spread = (Math.random() - 0.5) * 115;
-          var speed = 150 + Math.random() * 210;
-          var pKind = Math.random() < 0.14 ? "gold" : Math.random() < 0.45 ? "mint" : "emerald";
+          var spread = (Math.random() - 0.5) * (t > 0.62 ? 150 : 95);
+          var speed = (t > 0.62 ? 230 : 140) + Math.random() * 190;
+          var rRoll = Math.random();
+          var pKind = rRoll < 0.16 ? "gold" : rRoll < 0.48 ? "ice" : "emerald";
           spawnParticle(
             nozX + (Math.random() - 0.5) * 12,
             nozY + (Math.random() - 0.5) * 12,
@@ -335,35 +376,57 @@
             -dirX * speed + spread,
             -dirY * speed + (Math.random() - 0.2) * 55,
             (Math.random() - 0.5) * 150,
-            0.45 + Math.random() * 0.45,
-            1.7 + Math.random() * 2.4,
+            0.42 + Math.random() * 0.45,
+            1.7 + Math.random() * 2.3,
             pKind
           );
         }
       }
 
-      if (t >= 0.58 && !burstFired) {
+      /* 略快爆发瞬间：从高潮中心向左右爆出全向能量粒子波 */
+      if (t >= 0.62 && !burstFired) {
         burstFired = true;
-        for (var bi = 0; bi < 68; bi++) {
-          var side = bi % 2 === 0 ? 1 : -1;
-          var by = (0.08 + ((bi * 29) % 84) / 100) * h;
+        for (var bi = 0; bi < 76; bi++) {
+          var ang = (bi / 76) * Math.PI * 2;
+          var spd = 240 + Math.random() * 440;
           spawnParticle(
-            w * 0.5,
-            by,
-            (Math.random() - 0.5) * 32,
-            side * (280 + Math.random() * 440),
-            (Math.random() - 0.5) * 140,
+            rxScreen,
+            ryScreen,
+            (Math.random() - 0.5) * 40,
+            Math.cos(ang) * spd,
+            Math.sin(ang) * spd * 0.72,
             (Math.random() - 0.5) * 180,
             0.55 + Math.random() * 0.35,
             1.8 + Math.random() * 2.2,
-            bi % 7 === 0 ? "gold" : "mint"
+            bi % 6 === 0 ? "gold" : bi % 2 === 0 ? "ice" : "emerald"
           );
         }
       }
 
       ctx.clearRect(0, 0, w, h);
 
-      var pEm = [], pMint = [], pGold = [];
+      /* 高潮蓄力 & 冲刺爆发时的空间冲击能量环 */
+      if (climaxWave > 0.04 || (splitRaw > 0 && splitEase < 0.85)) {
+        ctx.save();
+        if (climaxWave > 0.04) {
+          ctx.beginPath();
+          ctx.arc(rxScreen, ryScreen, (76 + climaxWave * 28) * scaleMul, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(130, 197, 255, " + (climaxWave * 0.38).toFixed(3) + ")";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+        if (splitRaw > 0 && splitEase < 0.85) {
+          var shockR = splitEase * Math.max(w, h) * 0.68;
+          ctx.beginPath();
+          ctx.arc(w * 0.5, h * 0.46, shockR, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(52, 211, 153, " + (0.42 * (1 - splitEase)).toFixed(3) + ")";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      var pEm = [], pIce = [], pGold = [];
       for (var pi = 0; pi < MAX_PARTICLES; pi++) {
         var pt = pool[pi];
         if (!pt.active) continue;
@@ -382,7 +445,7 @@
         var rad = Math.max(0.6, pt.size * pk * (0.4 + alpha * 0.85));
         var node = [pt.x, pt.y, rad];
         if (pt.kind === "gold") pGold.push(node);
-        else if (pt.kind === "mint") pMint.push(node);
+        else if (pt.kind === "ice") pIce.push(node);
         else pEm.push(node);
       }
 
@@ -396,17 +459,17 @@
         ctx.fillStyle = fill;
         ctx.fill();
       }
-      batchCircles(pEm, "rgba(16, 185, 129, 0.74)");
-      batchCircles(pMint, "rgba(209, 250, 229, 0.92)");
-      batchCircles(pGold, "rgba(234, 184, 103, 0.88)");
+      batchCircles(pEm, "rgba(16, 185, 129, 0.76)");
+      batchCircles(pIce, "rgba(186, 230, 253, 0.92)");
+      batchCircles(pGold, "rgba(234, 184, 103, 0.90)");
 
-      /* 渲染大尺寸 3D 自旋粒子 + 线框骨架小火箭 */
-      var rocketAlpha = t > 0.88 ? Math.max(0, 1 - (t - 0.88) / 0.12) : 1;
-      if (rocketAlpha > 0.02 && ryScreen > -180) {
-        var spin = now * 0.0044;
+      /* 渲染大尺寸 3D 粒子火箭（高潮蓄力段略慢自旋聚焦，冲刺段加速冲霄） */
+      var rocketAlpha = t > 0.90 ? Math.max(0, 1 - (t - 0.90) / 0.10) : 1;
+      if (rocketAlpha > 0.02 && ryScreen > -200) {
+        var spin = now * (climaxWave > 0.2 ? 0.0056 : 0.0042);
         var cosS = Math.cos(spin), sinS = Math.sin(spin);
         var cosT = Math.cos(tilt), sinT = Math.sin(tilt);
-        var assembleSpread = t < 0.18 ? (1 - igniteT) * 1.9 : 0;
+        var assembleSpread = t < 0.12 ? (1 - igniteT) * 1.8 : 0;
 
         function projectRocketPt(rp) {
           var sx = rp.x * (1 + assembleSpread);
@@ -423,8 +486,7 @@
         ctx.save();
         ctx.globalAlpha = rocketAlpha;
 
-        /* 先画 1px 翡翠绿线框机身经线与尾翼骨架 */
-        if (t > 0.10) {
+        if (t > 0.08) {
           ctx.beginPath();
           for (var ei = 0; ei < rocketGeo.edges.length; ei++) {
             var e0 = projectRocketPt(rocketGeo.edges[ei][0]);
@@ -432,29 +494,28 @@
             ctx.moveTo(e0[0], e0[1]);
             ctx.lineTo(e1[0], e1[1]);
           }
-          ctx.strokeStyle = "rgba(52, 211, 153, 0.36)";
+          ctx.strokeStyle = "rgba(130, 197, 255, 0.38)";
           ctx.lineWidth = 1;
           ctx.stroke();
         }
 
-        var rEm = [], rMint = [], rGold = [];
+        var rEm = [], rIce = [], rGold = [];
         for (var ri = 0; ri < rocketGeo.pts.length; ri++) {
           var rp = rocketGeo.pts[ri];
           var fp = projectRocketPt(rp);
           var rDot = [fp[0], fp[1], rp.sz * fp[2] * 0.95];
           if (rp.kind === "gold") rGold.push(rDot);
-          else if (rp.kind === "mint") rMint.push(rDot);
+          else if (rp.kind === "ice") rIce.push(rDot);
           else rEm.push(rDot);
         }
 
         batchCircles(rEm, "#10b981");
-        batchCircles(rMint, "#d1fae5");
+        batchCircles(rIce, "#bae6fd");
         batchCircles(rGold, "#eab867");
 
-        /* 尾部引擎高亮等离子光晕 */
         ctx.beginPath();
-        ctx.arc(nozX, nozY, 15 * scaleMul, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(52, 211, 153, 0.30)";
+        ctx.arc(nozX, nozY, (15 + climaxWave * 6) * scaleMul, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(130, 197, 255, 0.28)";
         ctx.fill();
         ctx.restore();
       }

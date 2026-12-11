@@ -31,6 +31,7 @@
     <link rel="stylesheet" id="fortawesome-css" href="./assets/fontawesome-5.15.4/css/all.min.css" type="text/css" />
     <script type="text/javascript" src="./assets/js/jquery.min-3.2.1.js" id="jquery-js"></script>
     <script type="text/javascript" src="./assets/js/content-search.js"  id="content-search-js"></script>
+    <link rel="preload" href="./assets/js/spatial-intro.js" as="script" />
     <style>
       #af-spatial-intro {
         position: fixed;
@@ -39,51 +40,35 @@
         background: transparent;
         overflow: hidden;
         font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace;
-        color: #ecfdf5;
+        color: #eaf7ff;
       }
       #af-curtain-left,
       #af-curtain-right {
         position: absolute;
         top: 0;
         bottom: 0;
-        width: 50.4%;
-        background: #030d0a;
-        will-change: transform;
+        width: 50%;
+        background: #030b16;
+        will-change: transform, opacity;
         z-index: 1;
         overflow: hidden;
       }
-      #af-curtain-left {
-        left: 0;
-        border-right: 1px solid transparent;
-        box-shadow: 4px 0 28px rgba(16, 185, 129, 0.18);
-      }
-      #af-curtain-right {
-        right: 0;
-        border-left: 1px solid transparent;
-        box-shadow: -4px 0 28px rgba(16, 185, 129, 0.18);
-      }
+      #af-curtain-left { left: 0; width: calc(50% + 1px); }
+      #af-curtain-right { right: 0; }
+      /* 左右幕布内部各自承载完整 100vw 视口网格与极光背景，右半偏移 -50vw，合拢时 0 接缝 */
       #af-spatial-intro .af-intro-grid {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background:
-          radial-gradient(ellipse 90% 60% at 50% 50%, rgba(16, 185, 129, 0.14), transparent 74%),
-          radial-gradient(circle, rgba(52, 211, 153, 0.34) 1px, transparent 1px);
-        background-size: 100% 100%, 24px 24px;
-      }
-      #af-seam-glow {
         position: absolute;
         top: 0;
         bottom: 0;
-        left: 50%;
-        width: 2px;
-        transform: translateX(-50%);
-        z-index: 2;
-        opacity: 0;
+        width: 100vw;
         pointer-events: none;
-        background: linear-gradient(180deg, transparent 5%, #a7f3d0 50%, transparent 95%);
-        box-shadow: 0 0 22px 3px rgba(52, 211, 153, 0.85);
+        background:
+          radial-gradient(ellipse 68% 54% at 50% 46%, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.08) 46%, transparent 76%),
+          radial-gradient(circle, rgba(130, 197, 255, 0.30) 1px, transparent 1px);
+        background-size: 100% 100%, 24px 24px;
       }
+      #af-curtain-left .af-intro-grid { left: 0; }
+      #af-curtain-right .af-intro-grid { left: -50vw; }
       #af-intro-svg {
         position: absolute;
         inset: 0;
@@ -91,7 +76,7 @@
         height: 100%;
         z-index: 2;
         pointer-events: none;
-        transition: opacity 0.25s ease;
+        transition: opacity 0.24s ease;
       }
       #af-flight-path,
       #af-guide-path {
@@ -115,6 +100,7 @@
         flex-direction: column;
         justify-content: space-between;
         padding: 24px 28px;
+        transition: opacity 0.25s ease;
       }
       #af-spatial-intro .af-intro-top {
         display: flex;
@@ -124,7 +110,7 @@
         letter-spacing: 0.08em;
       }
       #af-intro-label {
-        color: #6ee7b7;
+        color: #82c5ff;
       }
       #af-intro-pct {
         font-variant-numeric: tabular-nums;
@@ -136,7 +122,7 @@
         justify-content: space-between;
         align-items: flex-end;
         font-size: 11.5px;
-        color: #6b8f82;
+        color: #6b879e;
       }
       #af-intro-skip {
         pointer-events: auto;
@@ -145,8 +131,8 @@
         font-size: 11.5px;
         letter-spacing: 0.08em;
         color: #ecfdf5;
-        background: rgba(16, 185, 129, 0.08);
-        border: 1px solid rgba(52, 211, 153, 0.28);
+        background: rgba(130, 197, 255, 0.08);
+        border: 1px solid rgba(130, 197, 255, 0.28);
         cursor: pointer;
       }
       #af-intro-skip::before,
@@ -159,7 +145,7 @@
       }
       #af-intro-skip::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
       #af-intro-skip::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
-      #af-intro-skip:hover { background: rgba(16, 185, 129, 0.18); }
+      #af-intro-skip:hover { background: rgba(52, 211, 153, 0.16); }
     </style>
 
 </head>
@@ -170,27 +156,25 @@
     <div id="af-spatial-intro" aria-label="AF·Tools 3D 火箭发射开场动画">
       <div id="af-curtain-left"><div class="af-intro-grid"></div></div>
       <div id="af-curtain-right"><div class="af-intro-grid"></div></div>
-      <div id="af-seam-glow"></div>
       <svg id="af-intro-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="af-trail-grad" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stop-color="#10b981" stop-opacity="0.12" />
-            <stop offset="65%" stop-color="#34d399" stop-opacity="0.88" />
-            <stop offset="100%" stop-color="#d1fae5" stop-opacity="1" />
+            <stop offset="0%" stop-color="#82c5ff" stop-opacity="0.10" />
+            <stop offset="55%" stop-color="#34d399" stop-opacity="0.82" />
+            <stop offset="100%" stop-color="#e0f2fe" stop-opacity="1" />
           </linearGradient>
         </defs>
-        <path id="af-guide-path" d="M 500 840 C 445 660, 560 440, 500 100" fill="none" stroke="rgba(52,211,153,0.20)" stroke-width="1" stroke-dasharray="5 7" vector-effect="non-scaling-stroke" />
-        <path id="af-flight-path" d="M 500 840 C 445 660, 560 440, 500 100" fill="none" stroke="url(#af-trail-grad)" stroke-width="1.8" vector-effect="non-scaling-stroke" />
-        <path d="M 488 840 H 512 M 500 828 V 852 M 490 100 H 510 M 500 90 V 110" stroke="#eab867" stroke-width="1.2" opacity="0.65" vector-effect="non-scaling-stroke" />
+        <path id="af-guide-path" d="M 500 880 C 448 680, 552 440, 500 40" fill="none" stroke="rgba(130,197,255,0.16)" stroke-width="1" stroke-dasharray="4 8" vector-effect="non-scaling-stroke" />
+        <path id="af-flight-path" d="M 500 880 C 448 680, 552 440, 500 40" fill="none" stroke="url(#af-trail-grad)" stroke-width="1.8" vector-effect="non-scaling-stroke" />
       </svg>
       <canvas id="af-intro-canvas"></canvas>
-      <div class="af-intro-hud">
+      <div class="af-intro-hud" id="af-intro-hud">
         <div class="af-intro-top">
-          <span id="af-intro-label">////// AF·TOOLS // IGNITION</span>
+          <span id="af-intro-label">////// AF·TOOLS // LAUNCH_SEQ</span>
           <span id="af-intro-pct">000%</span>
         </div>
         <div class="af-intro-bottom">
-          <span>3D PARTICLE ROCKET · SVG TRAJECTORY</span>
+          <span>SPATIAL ROCKET // EMERALD × ICE-BLUE</span>
           <button type="button" id="af-intro-skip">[ 跳过 / SKIP ]</button>
         </div>
       </div>
@@ -199,7 +183,7 @@
       try {
         var __forceIntro = new URLSearchParams(window.location.search).get("intro") === "1";
         var __reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!__forceIntro && (__reduced || sessionStorage.getItem("af_intro_v3") === "1")) {
+        if (!__forceIntro && (__reduced || sessionStorage.getItem("af_intro_v4") === "1")) {
           var __el = document.getElementById("af-spatial-intro");
           if (__el) __el.parentNode.removeChild(__el);
         }

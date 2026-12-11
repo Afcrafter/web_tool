@@ -91,6 +91,11 @@
         height: 100%;
         z-index: 2;
         pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+      #af-flight-path,
+      #af-guide-path {
+        opacity: 0;
       }
       #af-intro-canvas {
         position: absolute;
@@ -169,16 +174,14 @@
       <svg id="af-intro-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="af-trail-grad" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stop-color="#10b981" stop-opacity="0.15" />
-            <stop offset="65%" stop-color="#34d399" stop-opacity="0.85" />
+            <stop offset="0%" stop-color="#10b981" stop-opacity="0.12" />
+            <stop offset="65%" stop-color="#34d399" stop-opacity="0.88" />
             <stop offset="100%" stop-color="#d1fae5" stop-opacity="1" />
           </linearGradient>
         </defs>
-        <path id="af-guide-path" d="M 500 900 C 445 710, 560 480, 500 80" fill="none" stroke="rgba(52,211,153,0.22)" stroke-width="1" stroke-dasharray="5 7" vector-effect="non-scaling-stroke" />
-        <path id="af-flight-path" d="M 500 900 C 445 710, 560 480, 500 80" fill="none" stroke="url(#af-trail-grad)" stroke-width="1.6" vector-effect="non-scaling-stroke" />
-        <path id="af-split-left" d="M 500 470 C 340 445, 170 465, 0 500" fill="none" stroke="#6ee7b7" stroke-width="1.2" vector-effect="non-scaling-stroke" />
-        <path id="af-split-right" d="M 500 470 C 660 445, 830 465, 1000 500" fill="none" stroke="#6ee7b7" stroke-width="1.2" vector-effect="non-scaling-stroke" />
-        <path d="M 490 900 H 510 M 500 890 V 910 M 492 80 H 508 M 500 72 V 88" stroke="#eab867" stroke-width="1.2" opacity="0.7" vector-effect="non-scaling-stroke" />
+        <path id="af-guide-path" d="M 500 840 C 445 660, 560 440, 500 100" fill="none" stroke="rgba(52,211,153,0.20)" stroke-width="1" stroke-dasharray="5 7" vector-effect="non-scaling-stroke" />
+        <path id="af-flight-path" d="M 500 840 C 445 660, 560 440, 500 100" fill="none" stroke="url(#af-trail-grad)" stroke-width="1.8" vector-effect="non-scaling-stroke" />
+        <path d="M 488 840 H 512 M 500 828 V 852 M 490 100 H 510 M 500 90 V 110" stroke="#eab867" stroke-width="1.2" opacity="0.65" vector-effect="non-scaling-stroke" />
       </svg>
       <canvas id="af-intro-canvas"></canvas>
       <div class="af-intro-hud">
@@ -196,7 +199,7 @@
       try {
         var __forceIntro = new URLSearchParams(window.location.search).get("intro") === "1";
         var __reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!__forceIntro && (__reduced || sessionStorage.getItem("af_intro_v2") === "1")) {
+        if (!__forceIntro && (__reduced || sessionStorage.getItem("af_intro_v3") === "1")) {
           var __el = document.getElementById("af-spatial-intro");
           if (__el) __el.parentNode.removeChild(__el);
         }

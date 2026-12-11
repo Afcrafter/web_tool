@@ -1643,7 +1643,8 @@ body.io-grey-mode {
 .io-grey-mode .url-card .url-img img[alt="Unsplash"],
 .io-grey-mode .url-card .url-img img[alt="Krea AI"],
 .io-grey-mode .url-card .url-img img[alt="Cephalon"],
-.io-grey-mode .url-card .url-img img[alt="Flowith"] {
+.io-grey-mode .url-card .url-img img[alt="Flowith"],
+.io-grey-mode .url-card .url-img img[alt="Magnific"] {
   filter: invert(0.88);
 }
 

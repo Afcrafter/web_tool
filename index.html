@@ -159,13 +159,14 @@
       <svg id="af-intro-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="af-trail-grad" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stop-color="#82c5ff" stop-opacity="0.10" />
-            <stop offset="55%" stop-color="#34d399" stop-opacity="0.82" />
-            <stop offset="100%" stop-color="#e0f2fe" stop-opacity="1" />
+            <stop offset="0%" stop-color="#82c5ff" stop-opacity="0" />
+            <stop offset="50%" stop-color="#34d399" stop-opacity="0.16" />
+            <stop offset="88%" stop-color="#bae6fd" stop-opacity="0.24" />
+            <stop offset="100%" stop-color="#d1fae5" stop-opacity="0" />
           </linearGradient>
         </defs>
-        <path id="af-guide-path" d="M 500 880 C 448 680, 552 440, 500 40" fill="none" stroke="rgba(130,197,255,0.16)" stroke-width="1" stroke-dasharray="4 8" vector-effect="non-scaling-stroke" />
-        <path id="af-flight-path" d="M 500 880 C 448 680, 552 440, 500 40" fill="none" stroke="url(#af-trail-grad)" stroke-width="1.8" vector-effect="non-scaling-stroke" />
+        <path id="af-guide-path" d="M 500 880 C 448 680, 552 440, 500 40" fill="none" stroke="rgba(130,197,255,0.06)" stroke-width="1" stroke-dasharray="3 10" vector-effect="non-scaling-stroke" />
+        <path id="af-flight-path" d="M 500 880 C 448 680, 552 440, 500 40" fill="none" stroke="url(#af-trail-grad)" stroke-width="1.1" vector-effect="non-scaling-stroke" />
       </svg>
       <canvas id="af-intro-canvas"></canvas>
       <div class="af-intro-hud" id="af-intro-hud">
@@ -183,7 +184,7 @@
       try {
         var __forceIntro = new URLSearchParams(window.location.search).get("intro") === "1";
         var __reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (!__forceIntro && (__reduced || sessionStorage.getItem("af_intro_v4") === "1")) {
+        if (!__forceIntro && (__reduced || sessionStorage.getItem("af_intro_v5") === "1")) {
           var __el = document.getElementById("af-spatial-intro");
           if (__el) __el.parentNode.removeChild(__el);
         }

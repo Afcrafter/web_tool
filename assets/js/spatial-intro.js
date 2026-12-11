@@ -161,7 +161,7 @@
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var seen = false;
     try {
-      seen = sessionStorage.getItem("af_intro_v4") === "1";
+      seen = sessionStorage.getItem("af_intro_v5") === "1";
     } catch (e) {}
 
     if (!force && (seen || reduced)) {
@@ -210,7 +210,7 @@
       flightPath.style.opacity = "1";
     }
     if (guidePath) {
-      guidePath.style.opacity = "0.45";
+      guidePath.style.opacity = "0.22";
     }
 
     /* 主页预备进场微缩景深：划开时同步回弹到 1.0，摆脱生硬感 */
@@ -260,7 +260,7 @@
       window.removeEventListener("resize", resize);
       window.removeEventListener("keydown", onKey);
       try {
-        sessionStorage.setItem("af_intro_v4", "1");
+        sessionStorage.setItem("af_intro_v5", "1");
       } catch (e) {}
 
       cleanupPageStyle();
@@ -317,8 +317,10 @@
       var splitRaw = t <= 0.62 ? 0 : Math.min(1, (t - 0.62) / 0.34);
       var splitEase = splitRaw === 0 ? 0 : 1 - Math.pow(1 - splitRaw, 3.4);
 
+      /* 航迹始终收束在火箭喷口后方、融入尾焰粒子流中，绝不穿过火箭箭体 */
       if (flightPath) {
-        flightPath.style.strokeDashoffset = String(flightLen * (1 - flightProgress));
+        var wakeProgress = Math.max(0, flightProgress - 0.065);
+        flightPath.style.strokeDashoffset = String(flightLen * (1 - wakeProgress));
       }
       if (svgLayer) {
         svgLayer.style.opacity = (splitRaw > 0 ? Math.max(0, 1 - splitEase * 2.6) : 1).toFixed(3);
@@ -513,9 +515,14 @@
         batchCircles(rIce, "#bae6fd");
         batchCircles(rGold, "#eab867");
 
+        var haloR = (22 + climaxWave * 8) * scaleMul;
+        var grad = ctx.createRadialGradient(nozX, nozY, 1, nozX, nozY, haloR);
+        grad.addColorStop(0, "rgba(234, 184, 103, 0.55)");
+        grad.addColorStop(0.45, "rgba(52, 211, 153, 0.25)");
+        grad.addColorStop(1, "rgba(130, 197, 255, 0)");
         ctx.beginPath();
-        ctx.arc(nozX, nozY, (15 + climaxWave * 6) * scaleMul, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(130, 197, 255, 0.28)";
+        ctx.arc(nozX, nozY, haloR, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
         ctx.fill();
         ctx.restore();
       }

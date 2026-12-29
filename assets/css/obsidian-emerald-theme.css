@@ -2185,3 +2185,12 @@ body.obs-subpage {
   content-visibility: auto;
   contain-intrinsic-size: auto 240px;
 }
+
+/* 本站模式：仅保留顶部“本站”标签，不展示下方多余子按钮 */
+.s-search .search-group.group-site .search-type {
+  display: none !important;
+}
+
+#modal-search .search-group.group-site {
+  min-height: 36px;
+}

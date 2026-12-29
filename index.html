@@ -506,13 +506,6 @@
                         </li>
 
 
-                        <li class="nav-item mr-2 d-none d-md-flex align-items-center">
-                            <a href="commit.html" target="_blank" class="sug-btn studio-gradient-fill obs-header-cta">
-                                <span class="sug-streak"></span>
-                                <i class="fas fa-plus-circle"></i>
-                                <span>提交收录</span>
-                            </a>
-                        </li>
                         <li class="nav-search ml-2 ml-md-3">
                             <a href="javascript:" data-toggle="modal" data-target="#search-modal" aria-label="打开搜索弹窗" title="搜索（快捷键 /）"><i
                                     class="iconfont icon-search icon-2x" aria-hidden="true"></i></a>
@@ -563,13 +556,12 @@
             </div>
 
             <div id="search-list" class="hide-type-list">
-                <div class="search-group group-site">
+                <div class="search-group group-site" aria-hidden="true">
                     <ul class="search-type">
                         <li><input hidden="" type="radio" name="type"
                                 id="type-zhannei"
                                 value="zhannei"
                                 data-placeholder="搜本站工具：名称 / 域名 / 描述 / 分类（快捷键 /）">
-                            <label for="type-zhannei"><span class="text-muted">站内直达</span></label>
                         </li>
                     </ul>
                 </div>
@@ -7801,7 +7793,7 @@
                             <ul class="search-type">
                                 <li><input hidden="" type="radio" name="type2"
                                     id="m_type-zhannei" value="zhannei" data-placeholder="搜本站工具：名称 / 域名 / 描述 / 分类">
-                                    <label for="m_type-zhannei"><span class="text-muted">站内直达</span></label></li>
+                                </li>
                             </ul>
                         </div>
                         <div class="search-group group-a"><span class="type-text text-muted">常用</span>

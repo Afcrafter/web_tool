@@ -161,6 +161,10 @@ body.io-black-mode {
 
 .io-black-mode .page-container {
   background-color: var(--obs-bg);
+  background-image:
+    radial-gradient(28% 36% at 6% 4%, rgba(16, 185, 129, 0.14), transparent 72%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
 }
 
 /* ==========================================================================
@@ -176,30 +180,31 @@ body.io-black-mode {
   position: relative;
   overflow: hidden;
   background:
-    linear-gradient(130deg, rgba(255, 255, 255, 0.045) 0%, transparent 48%),
-    linear-gradient(180deg, rgba(14, 24, 21, 0.72) 0%, rgba(7, 11, 11, 0.84) 100%) !important;
+    linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 48%),
+    linear-gradient(180deg, rgba(14, 26, 22, 0.68) 0%, rgba(10, 14, 14, 0.78) 100%) !important;
   -webkit-backdrop-filter: blur(12px) saturate(145%);
   backdrop-filter: blur(12px) saturate(145%);
   box-shadow:
-    0 24px 60px -15px rgba(3, 12, 10, 0.78),
+    0 12px 32px -12px rgba(0, 0, 0, 0.48),
+    0 0 24px -10px rgba(16, 185, 129, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
   isolation: isolate;
 }
 
 @media (min-width: 768px) {
   .io-black-mode .sidebar-nav-inner {
-    margin: 10px 0 10px 10px;
-    width: calc(100% - 10px) !important;
-    max-width: calc(100% - 10px) !important;
+    margin: 10px 6px 10px 10px;
+    width: calc(100% - 16px) !important;
+    max-width: calc(100% - 16px) !important;
     height: calc(100vh - 20px) !important;
-    border-radius: 22px;
+    border-radius: 18px;
   }
 
   .io-black-mode .sidebar-nav.mini-sidebar .sidebar-nav-inner {
-    margin: 10px 0 10px 8px;
-    width: calc(100% - 8px) !important;
-    max-width: calc(100% - 8px) !important;
-    border-radius: 18px;
+    margin: 10px 6px 10px 8px;
+    width: calc(100% - 14px) !important;
+    max-width: calc(100% - 14px) !important;
+    border-radius: 16px;
   }
 }
 
@@ -725,6 +730,8 @@ body.io-black-mode {
   position: relative;
   overflow: visible !important;
   z-index: 25;
+  padding-top: 96px !important;
+  padding-bottom: 32px !important;
   background-color: var(--obs-ink) !important;
   background-image:
     radial-gradient(58% 55% at 14% 0%, color-mix(in oklab, var(--primary) 24%, transparent), transparent 72%),
@@ -1194,18 +1201,18 @@ body.io-grey-mode {
 
 @media (min-width: 768px) {
   .io-grey-mode .sidebar-nav-inner {
-    margin: 10px 0 10px 10px;
-    width: calc(100% - 10px) !important;
-    max-width: calc(100% - 10px) !important;
+    margin: 10px 6px 10px 10px;
+    width: calc(100% - 16px) !important;
+    max-width: calc(100% - 16px) !important;
     height: calc(100vh - 20px) !important;
-    border-radius: 22px;
+    border-radius: 18px;
   }
 
   .io-grey-mode .sidebar-nav.mini-sidebar .sidebar-nav-inner {
-    margin: 10px 0 10px 8px;
-    width: calc(100% - 8px) !important;
-    max-width: calc(100% - 8px) !important;
-    border-radius: 18px;
+    margin: 10px 6px 10px 8px;
+    width: calc(100% - 14px) !important;
+    max-width: calc(100% - 14px) !important;
+    border-radius: 16px;
   }
 }
 
@@ -1512,6 +1519,8 @@ body.io-grey-mode {
   position: relative;
   overflow: visible !important;
   z-index: 25;
+  padding-top: 96px !important;
+  padding-bottom: 32px !important;
   background-color: #eef6f3 !important;
   background-image:
     radial-gradient(58% 55% at 14% 0%, rgba(16, 185, 129, 0.18), transparent 72%),
@@ -2186,6 +2195,56 @@ body.obs-subpage {
   contain-intrinsic-size: auto 240px;
 }
 
+/* 本站 / 常用 / 图片 统一高度与垂直对齐，切换时下方内容零跳动 */
+.header-big #search-list {
+  min-height: 44px;
+  margin-top: 6px;
+}
+
+.header-big #search-list .search-group {
+  min-height: 44px;
+}
+
+.header-big #search-list .search-group.s-current {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.header-big #search-list .search-group .search-type {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 !important;
+  margin: 0 auto;
+}
+
+.header-big #search-list .search-type li {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+}
+
+.header-big #search-list .search-type li label {
+  display: inline-flex;
+  align-items: center;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: 1 !important;
+}
+
+.header-big #search-list .search-type li label span.text-muted,
+.header-big #search button.site-history-chip {
+  height: 30px;
+  line-height: 30px !important;
+  padding: 0 13px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* 本站搜索历史条（置于搜索框下方，与常用子引擎同位置，单行最多 5 条） */
 .header-big .search-group.group-site {
   width: 100%;
@@ -2211,8 +2270,9 @@ body.obs-subpage {
   justify-content: center;
   gap: 8px;
   max-width: 100%;
+  min-height: 44px;
   margin: 0 auto;
-  padding: 8px 4px 2px;
+  padding: 0 4px !important;
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
@@ -2237,7 +2297,7 @@ body.obs-subpage {
   top: auto !important;
   right: auto !important;
   width: auto !important;
-  height: auto !important;
+  height: 30px !important;
   display: inline-block;
   max-width: 196px;
   overflow: hidden;

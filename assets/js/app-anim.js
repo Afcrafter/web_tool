@@ -939,6 +939,73 @@
         return hits.slice(0, 8).map(function(h) { return h.item; });
     }
 
+    var SITE_HISTORY_KEY = "af_site_search_history";
+    var SITE_HISTORY_MAX = 5;
+    function loadSiteHistory() {
+        try {
+            var raw = safeStorageGet(SITE_HISTORY_KEY);
+            if (!raw) return [];
+            var parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) return [];
+            return parsed.filter(function(it) {
+                return it && typeof it.label === "string" && it.label.trim();
+            }).slice(0, SITE_HISTORY_MAX);
+        } catch (e) {
+            return [];
+        }
+    }
+    function saveSiteHistory(list) {
+        try {
+            safeStorageSet(SITE_HISTORY_KEY, JSON.stringify((list || []).slice(0, SITE_HISTORY_MAX)));
+        } catch (e) {}
+    }
+    function recordSiteHistory(entry) {
+        if (!entry || !entry.label) return;
+        var label = String(entry.label).replace(/\s+/g, " ").trim();
+        if (!label) return;
+        var url = entry.url ? String(entry.url).trim() : "";
+        var query = entry.query ? String(entry.query).trim() : label;
+        var list = loadSiteHistory().filter(function(it) {
+            if (url && it.url) return it.url !== url;
+            return it.label.toLowerCase() !== label.toLowerCase();
+        });
+        list.unshift({ label: label, url: url, query: query });
+        saveSiteHistory(list.slice(0, SITE_HISTORY_MAX));
+        renderSiteHistory();
+    }
+    function renderSiteHistory() {
+        var list = loadSiteHistory();
+        $(".s-search .search-group.group-site .site-history-list").each(function() {
+            var $ul = $(this).empty();
+            if (!list.length) {
+                $ul.addClass("is-empty");
+                return;
+            }
+            $ul.removeClass("is-empty");
+            list.forEach(function(item, idx) {
+                var $li = $('<li class="site-history-item"></li>');
+                var $btn = $('<button type="button" class="site-history-chip"></button>')
+                    .text(item.label)
+                    .attr("title", item.label);
+                if (idx === 0) $btn.addClass("is-latest");
+                $btn.on("click", function() {
+                    var $box = $(this).closest(".s-search");
+                    if (item.url) {
+                        recordSiteHistory(item);
+                        openOnce(item.url);
+                    } else {
+                        var $inp = $box.find(".search-key");
+                        activateSiteMode($box, false);
+                        $inp.val(item.query || item.label).focus();
+                        renderSiteSuggestions($box, $inp.val());
+                    }
+                });
+                $li.append($btn);
+                $ul.append($li);
+            });
+        });
+    }
+
     function syncSearchContainer($box, $radio) {
         if (!$radio || !$radio.length) {
             $radio = $box.find('.hide-type-list input:radio:checked').first();
@@ -971,6 +1038,7 @@
             }
         }
         syncSearchContainer($box, $radio);
+        renderSiteHistory();
     }
     function intoSearch() {
         var savedType = safeStorageGet("searchlist");
@@ -984,17 +1052,20 @@
                 $box.find('.hide-type-list input:radio').prop('checked', false);
                 $radio.prop('checked', true);
             }
-            if (savedMenu) {
-                var $tab = $box.find('.s-type-list label[data-id="' + savedMenu + '"]');
-                if ($tab.length) {
-                    $box.find('.s-type-list label').removeClass('active');
-                    $tab.addClass('active');
-                }
+            var $tab = savedMenu ? $box.find('.s-type-list label[data-id="' + savedMenu + '"]') : $();
+            if (!$tab.length || !$radio.length) {
+                $tab = $box.find('.s-type-list label[data-id="group-a"]');
+                $radio = $();
+            }
+            if ($tab.length) {
+                $box.find('.s-type-list label').removeClass('active');
+                $tab.addClass('active');
             }
             syncSearchContainer($box, $radio);
             var $bigList = $box.find(".s-type-list.big");
             if ($bigList.length) toTarget($bigList, false, false);
         });
+        renderSiteHistory();
     }
     $(document).on('click', '.s-search .s-type-list label', function() {
         var $label = $(this);
@@ -1090,6 +1161,7 @@
                 $li.addClass("is-disabled").attr("aria-disabled", "true");
             } else {
                 $li.data("hit-url", item.url);
+                $li.data("hit-title", item.title);
             }
             var $top = $('<div class="site-hit-top"></div>');
             $('<span class="site-hit-title"></span>').text(item.title).appendTo($top);
@@ -1105,6 +1177,7 @@
                 ev.preventDefault();
                 ev.stopPropagation();
                 if (item.disabled || !item.url) return;
+                recordSiteHistory({ label: item.title, url: item.url, query: item.title });
                 hideTips($box);
                 openOnce(item.url);
             });
@@ -1131,7 +1204,9 @@
                 $sel = $box.find(".search-smart-tips ul li.site-hit-item:not(.is-disabled)").first();
             }
             var targetUrl = $sel.data("hit-url");
+            var targetTitle = $sel.data("hit-title") || raw;
             if (targetUrl) {
+                recordSiteHistory({ label: targetTitle, url: targetUrl, query: raw });
                 hideTips($box);
                 openOnce(targetUrl);
             }
@@ -1273,7 +1348,9 @@
         var active = document.activeElement;
         if (active) {
             var tag = (active.tagName || "").toUpperCase();
-            if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || active.isContentEditable) return;
+            var inputType = tag === "INPUT" ? (active.type || "text").toLowerCase() : "";
+            var isTextInput = tag === "TEXTAREA" || tag === "SELECT" || active.isContentEditable || (tag === "INPUT" && inputType !== "radio" && inputType !== "checkbox" && inputType !== "button" && inputType !== "submit");
+            if (isTextInput) return;
         }
         e.preventDefault();
         var $modal = $('#search-modal');

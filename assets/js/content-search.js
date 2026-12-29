@@ -1,4 +1,10 @@
-//关键词sug
+//关键词sug（已停用重复旧入口，统一归并至 app-anim.js 搜索控制流程）
+(function() {
+  if (typeof window !== 'undefined') {
+    window.__legacyContentSearchDisabled = true;
+  }
+})();
+/*
 var hotList = 0;
 $(function() {
     //当键盘键被松开时发送Ajax获取数据
@@ -88,3 +94,4 @@ $(function() {
     })
 
 })
+*/

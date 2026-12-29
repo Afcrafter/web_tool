@@ -158,13 +158,17 @@
 
     var params = new URLSearchParams(window.location.search);
     var force = forceReplay || params.get("intro") === "1";
+    var hasDeepLink = !!(window.location.hash && window.location.hash.length > 1);
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var seen = false;
+    var skipForever = false;
     try {
       seen = sessionStorage.getItem("af_intro_v5") === "1";
+      skipForever = localStorage.getItem("af_intro_skip_forever") === "1";
     } catch (e) {}
 
-    if (!force && (seen || reduced)) {
+    if (!force && (seen || skipForever || reduced || hasDeepLink)) {
+      window.__afIntroFinished = true;
       root.remove();
       return;
     }
@@ -182,6 +186,7 @@
     var pctEl = document.getElementById("af-intro-pct");
     var labelEl = document.getElementById("af-intro-label");
     var skipBtn = document.getElementById("af-intro-skip");
+    var neverBtn = document.getElementById("af-intro-never");
     var pageContainer = document.querySelector(".page-container");
 
     if (!canvas || !canvas.getContext) {
@@ -192,7 +197,7 @@
     var ctx = canvas.getContext("2d", { alpha: true });
     var w = 0, h = 0, dpr = 1;
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.round(w * dpr);
@@ -220,7 +225,7 @@
     }
 
     var rocketGeo = buildRocketGeometry();
-    var MAX_PARTICLES = 280;
+    var MAX_PARTICLES = 180;
     var pool = [];
     for (var i = 0; i < MAX_PARTICLES; i++) {
       pool.push({ active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1, size: 2, kind: "emerald" });
@@ -237,7 +242,7 @@
       p.size = size; p.kind = kind;
     }
 
-    var DURATION = 3150;
+    var DURATION = 2200;
     var startTime = performance.now();
     var prevTime = startTime;
     var phaseNotified = 0;
@@ -256,6 +261,7 @@
     function finish(immediate) {
       if (finished) return;
       finished = true;
+      window.__afIntroFinished = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
       window.removeEventListener("keydown", onKey);
@@ -284,9 +290,14 @@
     }
     window.addEventListener("keydown", onKey);
     if (skipBtn) skipBtn.addEventListener("click", function () { finish(true); });
+    if (neverBtn) neverBtn.addEventListener("click", function () {
+      try { localStorage.setItem("af_intro_skip_forever", "1"); } catch (e) {}
+      finish(true);
+    });
 
     function drawFrame(now) {
       if (finished) return;
+      try {
       var dt = Math.min(0.05, (now - prevTime) / 1000);
       prevTime = now;
       var t = Math.min(1, (now - startTime) / DURATION);
@@ -532,6 +543,9 @@
         return;
       }
       rafId = requestAnimationFrame(drawFrame);
+      } catch (err) {
+        finish(true);
+      }
     }
 
     rafId = requestAnimationFrame(drawFrame);

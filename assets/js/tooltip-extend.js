@@ -272,7 +272,8 @@ function trigger_resizable()
 				setTimeout(function(){ $this.button('reset'); }, 1800);
 			});
 		});
-		// Popovers and tooltips
+		// Popovers and tooltips (tooltips are initialized lazily on hover in app-anim.js)
+		if(typeof $.fn.popover === 'function') {
 		$('[data-toggle="popover"]').each(function(i, el)
 		{
 			var $this = $(el),
@@ -296,6 +297,8 @@ function trigger_resizable()
 				});
 			}
 		});
+		}
+		if(typeof $.fn.tooltip === 'function' && window.__lazyTooltipsManaged !== true) {
 		$('[data-toggle="tooltip"]').each(function(i, el)
 		{
 			var $this = $(el),
@@ -319,6 +322,7 @@ function trigger_resizable()
 				});
 			}
 		});
+		}
 	});
 })(jQuery, window);
 

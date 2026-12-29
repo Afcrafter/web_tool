@@ -4,8 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1" />
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a0a0a" />
     <title>网址提交 - 在线工具网</title>
     <link rel="shortcut icon" href="./assets/images/favicon.png" />
@@ -121,14 +120,57 @@
             text-decoration: none;
         }
 
-        .success-message {
-            background: rgba(16, 185, 129, 0.14);
-            border: 1px solid rgba(52, 211, 153, 0.35);
-            color: #a7f3d0;
-            padding: 14px 16px;
+        .draft-panel {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(52, 211, 153, 0.32);
+            color: var(--obs-fg);
+            padding: 16px 18px;
             border-radius: 12px;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
             display: none;
+        }
+
+        .draft-panel.is-warn {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(251, 191, 36, 0.4);
+        }
+
+        .draft-panel h3 {
+            font-size: 15px;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+            color: #6ee7b7;
+        }
+
+        .draft-panel.is-warn h3 {
+            color: #fcd34d;
+        }
+
+        .draft-output {
+            width: 100%;
+            min-height: 150px;
+            margin: 10px 0 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12.5px;
+            line-height: 1.6;
+        }
+
+        .draft-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .channel-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            text-decoration: none !important;
+            cursor: pointer;
         }
 
         .guidelines {
@@ -173,24 +215,42 @@
     <div class="submit-container obs-panel obs-panel-glow">
         <div class="submit-header">
             <h1><i class="fas fa-paper-plane studio-gradient-text mr-2"></i><span class="studio-gradient-text">网址提交</span></h1>
-            <p>提交您的优质网站，我们将在审核后收录到网址导航中</p>
+            <p>整理推荐站点草稿，核对无误后请通过公开联系渠道手动发送给我们</p>
         </div>
 
-        <div class="success-message" id="successMessage">
-            <i class="fas fa-check-circle"></i> 提交成功！我们会尽快审核您的网站。
+        <div class="draft-panel" id="draftPanel" role="status" aria-live="polite">
+            <h3 id="draftTitle"><i class="fas fa-copy mr-1"></i> 投稿草稿已复制（仍需您手动发送）</h3>
+            <p id="draftHint" class="mb-0" style="font-size:13px;color:var(--obs-muted);">
+                本站为纯静态站点，复制完成<strong>不代表已提交或已审核</strong>。请点击下方联系渠道粘贴并发送草稿；若有修改可直接重填后再生成。
+            </p>
+            <textarea id="draftOutput" class="form-control obs-input draft-output" readonly aria-label="投稿草稿内容"></textarea>
+            <div class="draft-actions">
+                <button type="button" class="channel-btn studio-gradient-fill" id="reCopyBtn">
+                    <i class="fas fa-clipboard"></i> 重新复制草稿
+                </button>
+                <a href="./about/" target="_blank" rel="noopener noreferrer" class="channel-btn studio-gradient-border" id="openMailChannel">
+                    <i class="fas fa-envelope"></i> 通过邮件发送
+                </a>
+                <a href="https://t.me/MattMafh" target="_blank" rel="noopener noreferrer" class="channel-btn studio-gradient-border">
+                    <i class="fas fa-paper-plane"></i> 电报频道
+                </a>
+                <a href="https://github.com/Afcrafter" target="_blank" rel="noopener noreferrer" class="channel-btn studio-gradient-border">
+                    <i class="fab fa-github"></i> GitHub
+                </a>
+            </div>
         </div>
 
         <div class="guidelines obs-card-muted">
             <h3><i class="fas fa-info-circle"></i> 提交须知</h3>
             <ul>
-                <li>请确保网站内容合法、健康，符合相关法律法规</li>
-                <li>网站应正常访问，不含恶意代码或病毒</li>
-                <li>提供真实有效的网站信息，便于我们审核</li>
-                <li>我们会在3-5个工作日内完成审核，审核结果将通过邮件通知</li>
+                <li>本站为公开纯静态导航，暂不提供后台自动收录接口</li>
+                <li>点击下方按钮后将为您整理标准化投稿草稿并复制，不会自动发送或保存个人资料</li>
+                <li>复制草稿后，仍需您自行通过<a href="./about/" style="color:#6ee7b7;">关于页公开渠道</a>发给我们；复制完成不代表已提交或已通过审核</li>
+                <li>请确保网站内容合法、可正常访问，不含恶意跳转或违法内容</li>
             </ul>
         </div>
 
-        <form id="submitForm">
+        <form id="submitForm" novalidate>
             <div class="form-group">
                 <label for="siteName">
                     网站名称<span class="required">*</span>
@@ -251,11 +311,11 @@
 
             <div class="form-group">
                 <label for="email">
-                    联系邮箱<span class="required">*</span>
+                    联系邮箱
                 </label>
                 <input type="email" id="email" name="email" class="form-control obs-input"
-                       placeholder="用于接收审核结果通知" required>
-                <div class="error-message" id="emailError">请输入正确的邮箱地址</div>
+                       placeholder="选填，方便审核后回信联系">
+                <div class="error-message" id="emailError">请输入正确的邮箱格式，或留空</div>
             </div>
 
             <div class="form-group">
@@ -267,7 +327,7 @@
             </div>
 
             <button type="submit" class="submit-btn studio-gradient-fill" id="submitBtn">
-                <i class="fas fa-paper-plane mr-1"></i> 提交网站
+                <i class="fas fa-copy mr-1"></i> 复制投稿内容并选择发送渠道
             </button>
         </form>
 
@@ -326,10 +386,10 @@
                     isValid = false;
                 }
 
-                // 邮箱验证
+                // 邮箱验证（仅在用户主动填写时校验格式，非必填）
                 const email = $('#email').val().trim();
                 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                if (!email || !emailPattern.test(email)) {
+                if (email && !emailPattern.test(email)) {
                     $('#email').addClass('error');
                     $('#emailError').show();
                     isValid = false;
@@ -338,7 +398,72 @@
                 return isValid;
             }
 
-            // 表单提交
+            function formatDraft(data) {
+                const lines = [
+                    '【WebTool 收录推荐草稿】',
+                    '网站名称：' + data.siteName,
+                    '网站地址：' + data.siteUrl,
+                    '建议分类：' + data.category,
+                    '网站简介：' + data.description
+                ];
+                if (data.keywords) lines.push('关键词：' + data.keywords);
+                if (data.email) lines.push('联系邮箱：' + data.email);
+                if (data.contact) lines.push('联系方式：' + data.contact);
+                lines.push('整理时间：' + data.submitTime);
+                return lines.join('\n');
+            }
+
+            function copyDraftText(text, onDone) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(function() {
+                        onDone(true);
+                    }).catch(function() {
+                        onDone(fallbackSelectCopy(text));
+                    });
+                    return;
+                }
+                onDone(fallbackSelectCopy(text));
+            }
+
+            function fallbackSelectCopy(text) {
+                const ta = document.getElementById('draftOutput');
+                if (!ta) return false;
+                ta.value = text;
+                ta.focus();
+                ta.select();
+                try {
+                    return document.execCommand('copy');
+                } catch (err) {
+                    return false;
+                }
+            }
+
+            function showDraftResult(text, siteName, copied) {
+                const $panel = $('#draftPanel');
+                const $title = $('#draftTitle');
+                const $hint = $('#draftHint');
+                $('#draftOutput').val(text);
+
+                const subject = encodeURIComponent('[WebTool 网站收录推荐] ' + siteName);
+                const body = encodeURIComponent(text);
+                $('#openMailChannel').attr('href', 'mailto:obermeiercornmesser617@gmail.com?subject=' + subject + '&body=' + body);
+
+                if (copied) {
+                    $panel.removeClass('is-warn');
+                    $title.html('<i class="fas fa-clipboard-check mr-1"></i> 投稿草稿已复制（尚未提交，需您自行发送）');
+                    $hint.html('已生成并复制投稿草稿。复制完成<strong>不代表已提交或已审核</strong>，请点击下方联系渠道粘贴发送给我们。');
+                } else {
+                    $panel.addClass('is-warn');
+                    $title.html('<i class="fas fa-exclamation-triangle mr-1"></i> 自动复制未成功，请手动复制下方草稿');
+                    $hint.html('草稿已整理完毕并已选中，请按 Ctrl+C / 长按手动复制后，点击下方联系渠道发送（不会自动外发）。');
+                    const ta = document.getElementById('draftOutput');
+                    if (ta) { ta.focus(); ta.select(); }
+                }
+                $panel.show();
+                $panel[0].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            // 表单提交：仅整理草稿与复制，不阻塞按钮，不伪造已提交状态
             $('#submitForm').on('submit', function(e) {
                 e.preventDefault();
 
@@ -346,11 +471,9 @@
                     return;
                 }
 
-                // 禁用提交按钮
                 const $submitBtn = $('#submitBtn');
-                $submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> 提交中...');
+                $submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> 正在整理草稿...');
 
-                // 收集表单数据
                 const formData = {
                     siteName: $('#siteName').val().trim(),
                     siteUrl: $('#siteUrl').val().trim(),
@@ -362,6 +485,20 @@
                     submitTime: new Date().toISOString()
                 };
 
+                const draftText = formatDraft(formData);
+                copyDraftText(draftText, function(copied) {
+                    $submitBtn.prop('disabled', false).html('<i class="fas fa-copy mr-1"></i> 更新并重新复制投稿草稿');
+                    showDraftResult(draftText, formData.siteName, copied);
+                });
+            });
+
+            $('#reCopyBtn').on('click', function() {
+                const text = $('#draftOutput').val();
+                if (!text) return;
+                const siteName = $('#siteName').val().trim() || '推荐站点';
+                copyDraftText(text, function(copied) {
+                    showDraftResult(text, siteName, copied);
+                });
             });
 
             // 输入时移除错误状态

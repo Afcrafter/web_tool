@@ -959,20 +959,45 @@
             safeStorageSet(SITE_HISTORY_KEY, JSON.stringify((list || []).slice(0, SITE_HISTORY_MAX)));
         } catch (e) {}
     }
+    function normalizeHistoryUrl(u) {
+        return String(u || "").trim().replace(/\/+$/, "").toLowerCase();
+    }
     function recordSiteHistory(entry) {
         if (!entry || !entry.label) return;
         var label = String(entry.label).replace(/\s+/g, " ").trim();
         if (!label) return;
         var url = entry.url ? String(entry.url).trim() : "";
+        var normUrl = normalizeHistoryUrl(url);
         var query = entry.query ? String(entry.query).trim() : label;
         var list = loadSiteHistory().filter(function(it) {
-            if (url && it.url) return it.url !== url;
+            var itUrl = normalizeHistoryUrl(it.url);
+            if (normUrl && itUrl) return itUrl !== normUrl;
             return it.label.toLowerCase() !== label.toLowerCase();
         });
         list.unshift({ label: label, url: url, query: query });
         saveSiteHistory(list.slice(0, SITE_HISTORY_MAX));
         renderSiteHistory();
     }
+    $(document).on("click auxclick", "#content .url-card a.card, #content .url-card a.togo", function(ev) {
+        if (ev.type === "auxclick" && ev.button !== 1) return;
+        var $el = $(this);
+        if ($el.attr("data-pending-url") === "true" || $el.attr("data-conflict-togo") === "true") return;
+        var $body = $el.closest(".url-body");
+        var $card = $el.hasClass("card") ? $el : $body.find("a.card").first();
+        if (!$card.length || $card.attr("data-pending-url") === "true") return;
+        var url = ($el.attr("href") || $card.attr("href") || "").trim();
+        if (!url || url.charAt(0) === "#" || url.indexOf("javascript:") === 0) return;
+        var title = $card.find("strong").text().replace(/\s+/g, " ").trim();
+        if (!title) return;
+        recordSiteHistory({ label: title, url: url, query: title });
+    });
+    $(window).on("storage pageshow", function(ev) {
+        if (ev.type === "storage" && ev.originalEvent && ev.originalEvent.key && ev.originalEvent.key !== SITE_HISTORY_KEY) return;
+        renderSiteHistory();
+    });
+    document.addEventListener("visibilitychange", function() {
+        if (!document.hidden) renderSiteHistory();
+    });
     function renderSiteHistory() {
         var list = loadSiteHistory();
         $(".s-search .search-group.group-site .site-history-list").each(function() {

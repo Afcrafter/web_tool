@@ -152,27 +152,73 @@
     };
   }
 
-  function runIntro(forceReplay) {
-    var root = document.getElementById("af-spatial-intro");
-    if (!root) return;
+  var INTRO_HTML =
+    '<div id="af-spatial-intro" aria-label="AF·Tools 3D 火箭发射开场动画">' +
+      '<div id="af-curtain-left"><div class="af-intro-grid"></div></div>' +
+      '<div id="af-curtain-right"><div class="af-intro-grid"></div></div>' +
+      '<svg id="af-intro-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="af-trail-grad" x1="0" y1="1" x2="0" y2="0">' +
+            '<stop offset="0%" stop-color="#82c5ff" stop-opacity="0" />' +
+            '<stop offset="50%" stop-color="#34d399" stop-opacity="0.16" />' +
+            '<stop offset="88%" stop-color="#bae6fd" stop-opacity="0.24" />' +
+            '<stop offset="100%" stop-color="#d1fae5" stop-opacity="0" />' +
+          '</linearGradient>' +
+        '</defs>' +
+        '<path id="af-guide-path" d="M 500 880 C 448 680, 552 440, 500 40" fill="none" stroke="rgba(130,197,255,0.06)" stroke-width="1" stroke-dasharray="3 10" vector-effect="non-scaling-stroke" />' +
+        '<path id="af-flight-path" d="M 500 880 C 448 680, 552 440, 500 40" fill="none" stroke="url(#af-trail-grad)" stroke-width="1.1" vector-effect="non-scaling-stroke" />' +
+      '</svg>' +
+      '<canvas id="af-intro-canvas"></canvas>' +
+      '<div class="af-intro-hud" id="af-intro-hud">' +
+        '<div class="af-intro-top">' +
+          '<span id="af-intro-label">////// AF·TOOLS // LAUNCH_SEQ</span>' +
+          '<span id="af-intro-pct">000%</span>' +
+        '</div>' +
+        '<div class="af-intro-bottom">' +
+          '<span>SPATIAL ROCKET // EMERALD × ICE-BLUE</span>' +
+          '<div class="af-intro-actions">' +
+            '<button type="button" id="af-intro-skip">[ 跳过 / SKIP ]</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
 
+  function ensureIntroRoot() {
+    var existing = document.getElementById("af-spatial-intro");
+    if (existing) return existing;
+    var wrap = document.createElement("div");
+    wrap.innerHTML = INTRO_HTML;
+    var node = wrap.firstElementChild;
+    if (node && document.body) {
+      document.body.insertBefore(node, document.body.firstChild);
+    }
+    return node;
+  }
+
+  function runIntro(forceReplay) {
+    try { localStorage.removeItem("af_intro_skip_forever"); } catch (e) {}
     var params = new URLSearchParams(window.location.search);
     var force = forceReplay || params.get("intro") === "1";
     var hasDeepLink = !!(window.location.hash && window.location.hash.length > 1);
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var seen = false;
-    var skipForever = false;
     try {
       seen = sessionStorage.getItem("af_intro_v5") === "1";
-      skipForever = localStorage.getItem("af_intro_skip_forever") === "1";
     } catch (e) {}
 
-    if (!force && (seen || skipForever || reduced || hasDeepLink)) {
+    var root = document.getElementById("af-spatial-intro");
+    if (!force && (seen || reduced || hasDeepLink)) {
       window.__afIntroFinished = true;
-      root.remove();
+      if (root) root.remove();
       return;
     }
+    if (force) {
+      if (root) root.remove();
+      root = ensureIntroRoot();
+    }
+    if (!root) return;
 
+    window.__afIntroFinished = false;
     root.style.display = "block";
     root.style.opacity = "1";
 
@@ -186,7 +232,6 @@
     var pctEl = document.getElementById("af-intro-pct");
     var labelEl = document.getElementById("af-intro-label");
     var skipBtn = document.getElementById("af-intro-skip");
-    var neverBtn = document.getElementById("af-intro-never");
     var pageContainer = document.querySelector(".page-container");
 
     if (!canvas || !canvas.getContext) {
@@ -290,10 +335,6 @@
     }
     window.addEventListener("keydown", onKey);
     if (skipBtn) skipBtn.addEventListener("click", function () { finish(true); });
-    if (neverBtn) neverBtn.addEventListener("click", function () {
-      try { localStorage.setItem("af_intro_skip_forever", "1"); } catch (e) {}
-      finish(true);
-    });
 
     function drawFrame(now) {
       if (finished) return;

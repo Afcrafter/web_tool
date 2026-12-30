@@ -185,7 +185,6 @@
         <div class="af-intro-bottom">
           <span>SPATIAL ROCKET // EMERALD × ICE-BLUE</span>
           <div class="af-intro-actions">
-            <button type="button" id="af-intro-never">[ 以后直接进入 ]</button>
             <button type="button" id="af-intro-skip">[ 跳过 / SKIP ]</button>
           </div>
         </div>
@@ -193,14 +192,13 @@
     </div>
     <script>
       try {
+        try { localStorage.removeItem("af_intro_skip_forever"); } catch (err) {}
         var __forceIntro = new URLSearchParams(window.location.search).get("intro") === "1";
         var __deepLink = !!(window.location.hash && window.location.hash.length > 1);
         var __reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var __seen = sessionStorage.getItem("af_intro_v5") === "1";
-        var __skipForever = false;
-        try { __skipForever = localStorage.getItem("af_intro_skip_forever") === "1"; } catch (err) {}
         var __el = document.getElementById("af-spatial-intro");
-        if (!__forceIntro && (__reduced || __seen || __skipForever || __deepLink)) {
+        if (!__forceIntro && (__reduced || __seen || __deepLink)) {
           window.__afIntroFinished = true;
           if (__el && __el.parentNode) __el.parentNode.removeChild(__el);
         } else if (__el) {
@@ -7636,6 +7634,10 @@
                     data-toggle="tooltip" data-placement="left" title="日间模式" aria-label="切换明暗模式">
                     <i class="mode-ico iconfont icon-light" aria-hidden="true"></i>
                 </a>
+                <a href="javascript:" onclick="window.__replaySpatialIntro && window.__replaySpatialIntro()" class="btn rounded-circle m-1" id="af-replay-intro-btn"
+                    data-toggle="tooltip" data-placement="left" title="重播火箭开场动画" aria-label="重播火箭开场动画">
+                    <i class="fas fa-rocket" aria-hidden="true"></i>
+                </a>
 
             </div>
             <div class="footer-inner">
@@ -7837,6 +7839,6 @@ function switchNightMode(){
     }
 }
 </script>
-<script type="text/javascript" defer src="./assets/js/spatial-intro.js"></script>
+<script type="text/javascript" defer src="./assets/js/spatial-intro.js?v=20261230"></script>
 </body>
 </html>
